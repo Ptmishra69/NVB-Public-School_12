@@ -1,704 +1,618 @@
 import { useEffect, useRef, useState } from "react";
+import campusImg from "./images/campus_hero.jpg";
+import schoolLogo from "./images/logo_nobg.png";
 
-const discountOffers = [
-  { deadline: "25th February", off: "50%", color: "#2347c5" },
-  { deadline: "10th March", off: "40%", color: "#0097a7" },
-  { deadline: "20th March", off: "30%", color: "#00897b" },
-  { deadline: "30th March", off: "20%", color: "#388e3c" },
-];
+/* ── navbar height constant (strip 36px + bar 68px) ── */
+const NAV_H = 104;
 
 const stats = [
   { value: "1000+", label: "Students Enrolled" },
-  { value: "50+", label: "Expert Faculty" },
-  { value: "25+", label: "Years of Excellence" },
-  { value: "100%", label: "Safe Campus" },
+  { value: "50+",   label: "Expert Faculty"     },
+  { value: "10+",   label: "Years of Excellence"},
+  { value: "100%",  label: "Safe Campus"        },
 ];
 
-// Floating animated particles (CSS-only via inline keyframes)
-const PARTICLES = Array.from({ length: 18 }, (_, i) => ({
-  id: i,
-  size: 6 + Math.random() * 14,
-  left: `${Math.random() * 100}%`,
-  top: `${Math.random() * 100}%`,
-  delay: `${Math.random() * 6}s`,
-  duration: `${7 + Math.random() * 8}s`,
-  opacity: 0.06 + Math.random() * 0.1,
-}));
+const OFFERS = [
+  { deadline: "25th Feb",  off: "50%", color: "#e53935" },
+  { deadline: "10th Mar",  off: "40%", color: "#e65100" },
+  { deadline: "20th Mar",  off: "30%", color: "#1565c0" },
+  { deadline: "30th Mar",  off: "20%", color: "#2e7d32" },
+];
+
+const FEATURES = [
+  { icon: "📚", text: "CBSE Curriculum" },
+  { icon: "🔬", text: "Smart Labs"      },
+  { icon: "🏆", text: "Award-Winning"  },
+  { icon: "🚌", text: "Safe Transport" },
+];
 
 export default function HeroSection() {
-  const [activeOffer, setActiveOffer] = useState(0);
-  const [visible, setVisible] = useState(false);
-  const heroRef = useRef(null);
+  const [visible,     setVisible]     = useState(false);
+  const [offerIdx,    setOfferIdx]    = useState(0);
+  const [imgLoaded,   setImgLoaded]   = useState(false);
 
+  /* Trigger entrance animations */
   useEffect(() => {
-    const t = setTimeout(() => setVisible(true), 100);
+    const t = setTimeout(() => setVisible(true), 80);
     return () => clearTimeout(t);
   }, []);
 
-  // Cycle through discount offers
+  /* Cycle discount offers */
   useEffect(() => {
-    const interval = setInterval(() => {
-      setActiveOffer((p) => (p + 1) % discountOffers.length);
-    }, 3000);
-    return () => clearInterval(interval);
+    const id = setInterval(() => setOfferIdx(i => (i + 1) % OFFERS.length), 3200);
+    return () => clearInterval(id);
   }, []);
+
+  const offer = OFFERS[offerIdx];
 
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800;900&family=Nunito:wght@400;500;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800;900&family=Nunito:wght@400;500;600;700;800&display=swap');
 
         :root {
-          --navy: #1a2e6e;
-          --royal: #2347c5;
-          --sky: #38b6ff;
-          --gold: #ffc107;
-          --orange: #ff7043;
-          --white: #ffffff;
-          --light: #f0f6ff;
+          --navy:   #0f1d4a;
+          --royal:  #2347c5;
+          --sky:    #38b6ff;
+          --gold:   #ffc107;
+          --orange: #ff6b35;
+          --white:  #ffffff;
+          --nav-h:  ${NAV_H}px;
         }
 
-        /* ────────────── HERO WRAPPER ────────────── */
-        .hero {
+        /* ── section sits below fixed navbar ── */
+        .hero-section {
           position: relative;
-          min-height: 100vh;
+          min-height: calc(100vh - var(--nav-h));
+          /* Push content below the navbar */
+          margin-top: var(--nav-h);
           display: flex;
-          align-items: center;
+          align-items: stretch;
           overflow: hidden;
-          background: #0d1b4b;
           font-family: 'Nunito', sans-serif;
+          background: var(--navy);
         }
 
-        /* ── Layered background ── */
-        .hero-bg {
-          position: absolute;
-          inset: 0;
-          z-index: 0;
-        }
-
-        /* Real school photo via Unsplash (classroom / students studying) */
-        .hero-bg-img {
-          position: absolute;
-          inset: 0;
-          background-image: url('https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=1600&auto=format&fit=crop&q=80');
-          background-size: cover;
-          background-position: center top;
-          opacity: 0.18;
-          filter: saturate(0.6);
-        }
-
-        /* Deep navy gradient overlay */
-        .hero-bg-gradient {
-          position: absolute;
-          inset: 0;
-          background:
-            linear-gradient(120deg,
-              rgba(13,27,75,0.97) 0%,
-              rgba(13,27,75,0.82) 45%,
-              rgba(13,27,75,0.55) 75%,
-              rgba(13,27,75,0.75) 100%
-            );
-        }
-
-        /* Subtle mesh blob 1 */
-        .hero-blob-1 {
-          position: absolute;
-          width: 600px;
-          height: 600px;
-          border-radius: 50%;
-          background: radial-gradient(circle, rgba(35,71,197,0.22) 0%, transparent 70%);
-          top: -120px;
-          right: -80px;
-          animation: blobFloat1 12s ease-in-out infinite;
-        }
-        /* Blob 2 */
-        .hero-blob-2 {
-          position: absolute;
-          width: 400px;
-          height: 400px;
-          border-radius: 50%;
-          background: radial-gradient(circle, rgba(56,182,255,0.13) 0%, transparent 70%);
-          bottom: 60px;
-          left: 10%;
-          animation: blobFloat2 15s ease-in-out infinite;
-        }
-        /* Blob 3 (gold accent) */
-        .hero-blob-3 {
-          position: absolute;
-          width: 260px;
-          height: 260px;
-          border-radius: 50%;
-          background: radial-gradient(circle, rgba(255,193,7,0.08) 0%, transparent 70%);
-          top: 40%;
-          left: 38%;
-          animation: blobFloat1 18s ease-in-out infinite reverse;
-        }
-
-        @keyframes blobFloat1 {
-          0%, 100% { transform: translate(0, 0) scale(1); }
-          33% { transform: translate(30px, -20px) scale(1.05); }
-          66% { transform: translate(-15px, 15px) scale(0.97); }
-        }
-        @keyframes blobFloat2 {
-          0%, 100% { transform: translate(0, 0) scale(1); }
-          50% { transform: translate(-25px, -30px) scale(1.08); }
-        }
-
-        /* Floating geometric shapes */
-        .hero-grid-lines {
-          position: absolute;
-          inset: 0;
-          background-image:
-            linear-gradient(rgba(56,182,255,0.03) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(56,182,255,0.03) 1px, transparent 1px);
-          background-size: 60px 60px;
-        }
-
-        /* Particle dots */
-        .particle {
-          position: absolute;
-          border-radius: 50%;
-          background: var(--sky);
-          animation: particleDrift linear infinite;
-          pointer-events: none;
-        }
-        @keyframes particleDrift {
-          0%   { transform: translateY(0px) rotate(0deg); opacity: var(--op); }
-          50%  { transform: translateY(-28px) rotate(180deg); opacity: calc(var(--op) * 0.5); }
-          100% { transform: translateY(0px) rotate(360deg); opacity: var(--op); }
-        }
-
-        /* ── Diagonal right panel (image showcase) ── */
-        .hero-img-panel {
-          position: absolute;
-          right: 0;
-          top: 0;
-          bottom: 0;
-          width: 44%;
-          clip-path: polygon(12% 0, 100% 0, 100% 100%, 0% 100%);
-          overflow: hidden;
-          z-index: 1;
-        }
-        .hero-img-panel img {
-          width: 100%;
-          height: 100%;
-          object-fit: cover;
-          object-position: center;
-          filter: brightness(0.75) saturate(0.85);
-          transform: scale(1.03);
-          transition: transform 8s ease;
-        }
-        .hero-img-panel:hover img {
-          transform: scale(1.07);
-        }
-        /* Overlay on image panel */
-        .hero-img-overlay {
-          position: absolute;
-          inset: 0;
-          background: linear-gradient(90deg, rgba(13,27,75,0.55) 0%, rgba(13,27,75,0.15) 60%);
-        }
-
-        /* ── CONTENT ── */
-        .hero-content {
+        /* ── LEFT PANEL – content ── */
+        .hero-left {
           position: relative;
           z-index: 2;
-          width: 100%;
-          max-width: 1200px;
-          margin: 0 auto;
-          padding: 80px 40px;
-          display: grid;
-          grid-template-columns: 1fr;
-          gap: 40px;
+          flex: 0 0 54%;
+          display: flex;
+          align-items: center;
+          padding: 60px 52px 60px 60px;
+          background: linear-gradient(
+            135deg,
+            #0b163a 0%,
+            #0f1d4a 55%,
+            #152966 100%
+          );
         }
 
-        .hero-left {
-          max-width: 620px;
+        /* Subtle dot grid on left */
+        .hero-left::before {
+          content: '';
+          position: absolute;
+          inset: 0;
+          background-image: radial-gradient(rgba(56,182,255,0.08) 1.5px, transparent 1.5px);
+          background-size: 30px 30px;
+          pointer-events: none;
         }
 
-        /* Eyebrow tag */
+        /* Glowing orb top-left */
+        .hero-orb {
+          position: absolute;
+          width: 420px; height: 420px;
+          border-radius: 50%;
+          background: radial-gradient(circle, rgba(35,71,197,0.22) 0%, transparent 70%);
+          top: -120px; left: -100px;
+          pointer-events: none;
+        }
+
+        .hero-left-inner {
+          position: relative;
+          z-index: 1;
+          max-width: 560px;
+        }
+
+        /* ── Eyebrow pill ── */
         .hero-eyebrow {
           display: inline-flex;
           align-items: center;
           gap: 8px;
           background: rgba(56,182,255,0.12);
-          border: 1px solid rgba(56,182,255,0.3);
+          border: 1px solid rgba(56,182,255,0.28);
           color: var(--sky);
-          font-size: 0.8rem;
-          font-weight: 700;
-          letter-spacing: 2px;
+          font-size: 0.74rem;
+          font-weight: 800;
+          letter-spacing: 0.08em;
           text-transform: uppercase;
           padding: 6px 16px;
           border-radius: 100px;
-          margin-bottom: 24px;
+          margin-bottom: 22px;
           opacity: 0;
-          transform: translateY(20px);
-          transition: all 0.6s ease 0.1s;
+          transform: translateY(14px);
+          transition: opacity 0.55s ease 0.05s, transform 0.55s ease 0.05s;
         }
         .hero-eyebrow.show { opacity: 1; transform: translateY(0); }
-        .eyebrow-dot {
-          width: 7px;
-          height: 7px;
-          background: var(--sky);
+        .eyebrow-pulse {
+          width: 7px; height: 7px;
           border-radius: 50%;
-          animation: blinkDot 1.5s ease-in-out infinite;
+          background: var(--sky);
+          animation: blink 1.6s ease-in-out infinite;
         }
-        @keyframes blinkDot {
-          0%, 100% { opacity: 1; }
-          50% { opacity: 0.2; }
+        @keyframes blink {
+          0%,100% { opacity: 1; transform: scale(1); }
+          50%      { opacity: 0.3; transform: scale(0.6); }
         }
 
-        /* Main headline */
+        /* ── Headline ── */
         .hero-headline {
           font-family: 'Baloo 2', cursive;
           font-weight: 900;
-          font-size: clamp(2.4rem, 5vw, 3.8rem);
-          line-height: 1.08;
-          color: white;
-          margin-bottom: 20px;
+          font-size: clamp(2rem, 3.6vw, 3.1rem);
+          line-height: 1.12;
+          color: #fff;
+          margin-bottom: 18px;
           opacity: 0;
-          transform: translateY(28px);
-          transition: all 0.7s ease 0.25s;
+          transform: translateY(18px);
+          transition: opacity 0.6s ease 0.18s, transform 0.6s ease 0.18s;
         }
         .hero-headline.show { opacity: 1; transform: translateY(0); }
-        .headline-accent {
-          color: var(--gold);
-          position: relative;
-          display: inline-block;
+        .hl-accent {
+          background: linear-gradient(90deg, var(--sky), var(--gold));
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          background-clip: text;
+          display: inline;
         }
-        .headline-accent::after {
-          content: '';
-          position: absolute;
-          bottom: 2px;
-          left: 0;
-          width: 100%;
-          height: 4px;
-          background: linear-gradient(90deg, var(--gold), var(--orange));
-          border-radius: 4px;
-          transform: scaleX(0);
-          transform-origin: left;
-          transition: transform 0.8s ease 0.9s;
-        }
-        .headline-accent.show::after { transform: scaleX(1); }
 
-        /* Subheadline */
+        /* ── Sub text ── */
         .hero-sub {
-          font-size: 1.05rem;
-          color: rgba(255,255,255,0.72);
-          line-height: 1.7;
-          max-width: 500px;
-          margin-bottom: 36px;
+          font-size: 0.97rem;
+          color: rgba(255,255,255,0.62);
+          line-height: 1.72;
+          margin-bottom: 26px;
+          max-width: 480px;
           opacity: 0;
-          transform: translateY(20px);
-          transition: all 0.6s ease 0.4s;
+          transform: translateY(14px);
+          transition: opacity 0.6s ease 0.3s, transform 0.6s ease 0.3s;
         }
         .hero-sub.show { opacity: 1; transform: translateY(0); }
 
-        /* CTA buttons */
-        .hero-ctas {
+        /* ── Feature tags ── */
+        .hero-features {
           display: flex;
           flex-wrap: wrap;
-          gap: 14px;
-          margin-bottom: 48px;
+          gap: 8px;
+          margin-bottom: 30px;
           opacity: 0;
-          transform: translateY(20px);
-          transition: all 0.6s ease 0.55s;
+          transform: translateY(12px);
+          transition: opacity 0.55s ease 0.38s, transform 0.55s ease 0.38s;
+        }
+        .hero-features.show { opacity: 1; transform: translateY(0); }
+        .feat-tag {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          background: rgba(255,255,255,0.07);
+          border: 1px solid rgba(255,255,255,0.12);
+          color: rgba(255,255,255,0.85);
+          font-size: 0.78rem;
+          font-weight: 700;
+          padding: 6px 14px;
+          border-radius: 100px;
+          transition: background 0.2s, border-color 0.2s;
+        }
+        .feat-tag:hover {
+          background: rgba(56,182,255,0.12);
+          border-color: rgba(56,182,255,0.3);
+        }
+
+        /* ── CTA buttons ── */
+        .hero-ctas {
+          display: flex;
+          align-items: center;
+          gap: 14px;
+          flex-wrap: wrap;
+          margin-bottom: 40px;
+          opacity: 0;
+          transform: translateY(14px);
+          transition: opacity 0.6s ease 0.44s, transform 0.6s ease 0.44s;
         }
         .hero-ctas.show { opacity: 1; transform: translateY(0); }
 
         .btn-primary {
+          display: inline-flex; align-items: center; gap: 8px;
           font-family: 'Baloo 2', cursive;
-          font-weight: 700;
-          font-size: 1rem;
-          color: white;
-          background: linear-gradient(135deg, var(--orange) 0%, #e53935 100%);
-          padding: 14px 32px;
+          font-weight: 800; font-size: 0.95rem;
+          color: #fff;
+          background: linear-gradient(135deg, var(--orange), #e53935);
+          padding: 13px 30px;
           border-radius: 100px;
           text-decoration: none;
-          box-shadow: 0 6px 24px rgba(255,112,67,0.4);
-          transition: all 0.25s;
-          display: inline-flex;
-          align-items: center;
-          gap: 8px;
+          box-shadow: 0 6px 22px rgba(255,107,53,0.42);
+          transition: transform 0.22s, box-shadow 0.22s, filter 0.22s;
+          white-space: nowrap;
         }
         .btn-primary:hover {
           transform: translateY(-3px);
-          box-shadow: 0 10px 32px rgba(255,112,67,0.5);
+          box-shadow: 0 10px 30px rgba(255,107,53,0.52);
+          filter: brightness(1.06);
         }
-        .btn-primary .arrow {
-          transition: transform 0.2s;
-        }
-        .btn-primary:hover .arrow { transform: translateX(4px); }
+        .btn-primary .btn-arrow { transition: transform 0.2s; }
+        .btn-primary:hover .btn-arrow { transform: translateX(4px); }
 
         .btn-secondary {
+          display: inline-flex; align-items: center; gap: 8px;
           font-family: 'Baloo 2', cursive;
-          font-weight: 700;
-          font-size: 1rem;
-          color: white;
-          background: rgba(255,255,255,0.08);
-          border: 1.5px solid rgba(255,255,255,0.25);
-          padding: 14px 28px;
+          font-weight: 800; font-size: 0.95rem;
+          color: #fff;
+          background: rgba(255,255,255,0.07);
+          border: 1.5px solid rgba(255,255,255,0.22);
+          padding: 12px 26px;
           border-radius: 100px;
           text-decoration: none;
-          backdrop-filter: blur(8px);
-          transition: all 0.25s;
-          display: inline-flex;
-          align-items: center;
-          gap: 8px;
+          backdrop-filter: blur(10px);
+          transition: background 0.22s, border-color 0.22s, transform 0.22s;
+          white-space: nowrap;
         }
         .btn-secondary:hover {
-          background: rgba(255,255,255,0.15);
-          border-color: rgba(255,255,255,0.5);
+          background: rgba(255,255,255,0.13);
+          border-color: rgba(255,255,255,0.4);
           transform: translateY(-2px);
         }
 
-        /* Stats row */
+        /* ── Stats row ── */
         .hero-stats {
           display: flex;
           flex-wrap: wrap;
-          gap: 32px;
+          gap: 0;
+          border-top: 1px solid rgba(255,255,255,0.1);
+          padding-top: 28px;
           opacity: 0;
-          transform: translateY(20px);
-          transition: all 0.6s ease 0.7s;
+          transform: translateY(12px);
+          transition: opacity 0.6s ease 0.56s, transform 0.6s ease 0.56s;
         }
         .hero-stats.show { opacity: 1; transform: translateY(0); }
         .stat-item {
-          display: flex;
-          flex-direction: column;
+          flex: 1;
+          min-width: 90px;
+          padding: 0 20px 0 0;
+          border-right: 1px solid rgba(255,255,255,0.1);
+          margin-right: 20px;
         }
+        .stat-item:last-child { border-right: none; margin-right: 0; padding-right: 0; }
         .stat-value {
           font-family: 'Baloo 2', cursive;
-          font-weight: 800;
-          font-size: 1.8rem;
-          color: white;
+          font-weight: 900;
+          font-size: 1.95rem;
+          color: #fff;
           line-height: 1;
+          margin-bottom: 3px;
         }
         .stat-label {
-          font-size: 0.75rem;
-          color: rgba(255,255,255,0.5);
-          font-weight: 600;
-          letter-spacing: 0.5px;
-          margin-top: 2px;
-        }
-        .stat-divider {
-          width: 1px;
-          background: rgba(255,255,255,0.12);
-          align-self: stretch;
+          font-size: 0.7rem;
+          color: rgba(255,255,255,0.45);
+          font-weight: 700;
+          letter-spacing: 0.05em;
+          text-transform: uppercase;
         }
 
-        /* ── Admission Card (floating) ── */
+        /* ── RIGHT PANEL – campus image ── */
+        .hero-right {
+          position: relative;
+          flex: 0 0 46%;
+          overflow: hidden;
+        }
+
+        /* Diagonal clip on left edge of image panel */
+        .hero-right::before {
+          content: '';
+          position: absolute;
+          top: 0; bottom: 0;
+          left: -1px;
+          width: 80px;
+          background: linear-gradient(to right, #0f1d4a, transparent);
+          z-index: 3;
+          pointer-events: none;
+        }
+
+        .hero-campus-img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          object-position: center 30%;
+          transform: scale(1.04);
+          transition: transform 10s ease, opacity 0.8s ease;
+          display: block;
+          opacity: 0;
+        }
+        .hero-campus-img.loaded {
+          opacity: 1;
+          transform: scale(1);
+        }
+
+        /* Dark overlay on photo for contrast */
+        .hero-img-overlay {
+          position: absolute;
+          inset: 0;
+          background: linear-gradient(
+            180deg,
+            rgba(10,20,60,0.25) 0%,
+            rgba(10,20,60,0.12) 50%,
+            rgba(10,20,60,0.5) 100%
+          );
+          z-index: 1;
+        }
+
+        /* ── Floating admission card ── */
         .admission-card {
           position: absolute;
-          right: 40px;
-          bottom: 60px;
-          z-index: 10;
-          background: white;
-          border-radius: 20px;
-          padding: 22px 26px;
-          width: 300px;
-          box-shadow: 0 20px 60px rgba(0,0,0,0.3), 0 4px 16px rgba(35,71,197,0.2);
-          animation: cardFloat 4s ease-in-out infinite;
+          bottom: 36px;
+          right: 28px;
+          z-index: 4;
+          background: rgba(8,16,48,0.82);
+          backdrop-filter: blur(16px);
+          border: 1px solid rgba(255,255,255,0.12);
+          border-radius: 16px;
+          padding: 18px 22px;
+          min-width: 220px;
+          box-shadow: 0 12px 40px rgba(0,0,0,0.35);
           opacity: 0;
-          transition: opacity 0.7s ease 0.9s;
+          transform: translateY(16px);
+          transition: opacity 0.6s ease 0.75s, transform 0.6s ease 0.75s;
         }
-        .admission-card.show { opacity: 1; }
-        @keyframes cardFloat {
-          0%, 100% { transform: translateY(0px); }
-          50% { transform: translateY(-10px); }
-        }
-
-        .card-header {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          margin-bottom: 14px;
-        }
-        .card-icon {
-          width: 40px;
-          height: 40px;
-          background: linear-gradient(135deg, var(--royal), var(--sky));
-          border-radius: 10px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          font-size: 1.2rem;
-          flex-shrink: 0;
-        }
-        .card-title {
-          font-family: 'Baloo 2', cursive;
+        .admission-card.show { opacity: 1; transform: translateY(0); }
+        .ac-label {
+          font-size: 0.68rem;
           font-weight: 800;
-          font-size: 0.95rem;
-          color: var(--navy);
-          line-height: 1.2;
-        }
-        .card-subtitle {
-          font-size: 0.7rem;
-          color: #778;
-          font-weight: 600;
-        }
-
-        .offer-row {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          padding: 9px 12px;
-          border-radius: 10px;
+          letter-spacing: 0.1em;
+          text-transform: uppercase;
+          color: var(--sky);
           margin-bottom: 6px;
-          transition: background 0.4s;
-          font-size: 0.82rem;
         }
-        .offer-row.current {
-          background: #f0f6ff;
-          outline: 2px solid #2347c5;
-        }
-        .offer-pct {
+        .ac-offer {
           font-family: 'Baloo 2', cursive;
-          font-weight: 800;
-          font-size: 1.1rem;
+          font-weight: 900;
+          font-size: 1.7rem;
+          line-height: 1;
+          transition: color 0.4s ease;
+          margin-bottom: 2px;
         }
-        .offer-deadline {
-          color: #556;
+        .ac-deadline {
+          font-size: 0.72rem;
+          color: rgba(255,255,255,0.55);
           font-weight: 600;
         }
-        .offer-off-label {
-          font-size: 0.7rem;
-          font-weight: 700;
-          color: #aab;
-          letter-spacing: 0.5px;
+        .ac-divider {
+          height: 1px;
+          background: rgba(255,255,255,0.1);
+          margin: 10px 0;
         }
-
-        .card-free-badge {
-          margin-top: 12px;
-          background: linear-gradient(90deg, #fff3e0, #ffe0b2);
-          border: 1.5px solid var(--gold);
-          border-radius: 10px;
-          padding: 8px 12px;
-          text-align: center;
-          font-family: 'Baloo 2', cursive;
-          font-weight: 700;
-          color: #e65100;
-          font-size: 0.85rem;
-        }
-
-        /* ── Location pill ── */
-        .location-pill {
-          position: absolute;
-          left: 40px;
-          bottom: 30px;
-          z-index: 10;
-          background: rgba(255,255,255,0.07);
-          border: 1px solid rgba(255,255,255,0.15);
-          backdrop-filter: blur(10px);
-          border-radius: 100px;
-          padding: 8px 18px 8px 12px;
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          color: rgba(255,255,255,0.75);
-          font-size: 0.82rem;
-          font-weight: 600;
-          opacity: 0;
-          transform: translateY(10px);
-          transition: all 0.6s ease 1.1s;
-        }
-        .location-pill.show { opacity: 1; transform: translateY(0); }
-        .location-icon {
-          width: 28px;
-          height: 28px;
-          background: linear-gradient(135deg, var(--royal), var(--sky));
-          border-radius: 50%;
-          display: flex;
-          align-items: center;
-          justify-content: center;
+        .ac-free {
           font-size: 0.8rem;
+          color: #a5f3a5;
+          font-weight: 700;
+        }
+
+        /* ── Location badge (top of right panel) ── */
+        .location-badge {
+          position: absolute;
+          top: 28px;
+          right: 24px;
+          z-index: 4;
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          background: rgba(8,16,48,0.7);
+          backdrop-filter: blur(10px);
+          border: 1px solid rgba(255,255,255,0.12);
+          border-radius: 100px;
+          padding: 7px 14px;
+          font-size: 0.74rem;
+          font-weight: 700;
+          color: rgba(255,255,255,0.8);
+          opacity: 0;
+          transform: translateY(-10px);
+          transition: opacity 0.5s ease 0.65s, transform 0.5s ease 0.65s;
+        }
+        .location-badge.show { opacity: 1; transform: translateY(0); }
+        .loc-dot {
+          width: 7px; height: 7px;
+          border-radius: 50%;
+          background: #4caf50;
+          box-shadow: 0 0 6px rgba(76,175,80,0.8);
+          animation: locPulse 2s ease-in-out infinite;
           flex-shrink: 0;
         }
+        @keyframes locPulse {
+          0%,100% { box-shadow: 0 0 0 0 rgba(76,175,80,0.5); }
+          50%      { box-shadow: 0 0 0 6px rgba(76,175,80,0); }
+        }
 
-        /* ── Scroll hint ── */
+        /* ── Scroll indicator ── */
         .scroll-hint {
           position: absolute;
           bottom: 28px;
           left: 50%;
           transform: translateX(-50%);
-          z-index: 10;
+          z-index: 3;
           display: flex;
           flex-direction: column;
           align-items: center;
           gap: 6px;
           color: rgba(255,255,255,0.35);
-          font-size: 0.7rem;
-          font-weight: 600;
-          letter-spacing: 1.5px;
+          font-size: 0.65rem;
+          font-weight: 700;
+          letter-spacing: 0.1em;
           text-transform: uppercase;
+          opacity: 0;
+          animation: fadeInHint 1s ease 1.4s forwards;
+        }
+        @keyframes fadeInHint {
+          to { opacity: 1; }
         }
         .scroll-mouse {
-          width: 22px;
-          height: 34px;
+          width: 22px; height: 34px;
           border: 2px solid rgba(255,255,255,0.2);
-          border-radius: 11px;
+          border-radius: 12px;
           display: flex;
           justify-content: center;
           padding-top: 5px;
         }
         .scroll-wheel {
-          width: 3px;
-          height: 6px;
+          width: 3px; height: 7px;
           background: rgba(255,255,255,0.4);
-          border-radius: 2px;
+          border-radius: 3px;
           animation: scrollWheel 1.8s ease-in-out infinite;
         }
         @keyframes scrollWheel {
-          0% { transform: translateY(0); opacity: 1; }
+          0%   { transform: translateY(0); opacity: 1; }
           100% { transform: translateY(10px); opacity: 0; }
         }
 
-        /* ── Responsive ── */
-        @media (max-width: 900px) {
-          .hero-img-panel { display: none; }
-          .hero-content { padding: 60px 24px; }
-          .admission-card { right: 16px; bottom: 80px; width: 260px; }
-          .location-pill { display: none; }
+        /* ── RESPONSIVE ── */
+        @media (max-width: 960px) {
+          .hero-section {
+            flex-direction: column;
+            min-height: calc(100vh - var(--nav-h));
+          }
+          .hero-left {
+            flex: none;
+            padding: 48px 28px 44px;
+          }
+          .hero-right {
+            flex: none;
+            height: 300px;
+          }
+          .hero-right::before { display: none; }
+          .admission-card { display: none; }
         }
         @media (max-width: 600px) {
-          .admission-card { display: none; }
+          .hero-left { padding: 36px 20px 36px; }
+          .hero-headline { font-size: 1.75rem; }
           .hero-ctas { flex-direction: column; }
-          .btn-primary, .btn-secondary { justify-content: center; }
-          .hero-stats { gap: 20px; }
+          .btn-primary, .btn-secondary { justify-content: center; text-align: center; }
+          .hero-stats { gap: 16px 0; }
+          .stat-item { min-width: 80px; }
+          .hero-right { height: 220px; }
+          .scroll-hint { display: none; }
         }
       `}</style>
 
-      <section className="hero" ref={heroRef}>
-        {/* ── Background Layers ── */}
-        <div className="hero-bg">
-          <div className="hero-bg-img" />
-          <div className="hero-bg-gradient" />
-          <div className="hero-grid-lines" />
-          <div className="hero-blob-1" />
-          <div className="hero-blob-2" />
-          <div className="hero-blob-3" />
+      <section className="hero-section" id="home">
 
-          {/* Animated particles */}
-          {PARTICLES.map((p) => (
-            <div
-              key={p.id}
-              className="particle"
-              style={{
-                width: p.size,
-                height: p.size,
-                left: p.left,
-                top: p.top,
-                "--op": p.opacity,
-                opacity: p.opacity,
-                animationDelay: p.delay,
-                animationDuration: p.duration,
-              }}
-            />
-          ))}
-        </div>
+        {/* ════════════ LEFT — Content ════════════ */}
+        <div className="hero-left">
+          <div className="hero-orb" />
 
-        {/* ── Right Image Panel ── */}
-        <div className="hero-img-panel">
-          <img
-            src="https://images.unsplash.com/photo-1509062522246-3755977927d7?w=900&auto=format&fit=crop&q=80"
-            alt="Students learning in a bright modern classroom"
-          />
-          <div className="hero-img-overlay" />
-        </div>
+          <div className="hero-left-inner">
 
-        {/* ── Main Content ── */}
-        <div className="hero-content">
-          <div className="hero-left">
             {/* Eyebrow */}
-            <div className={`hero-eyebrow ${visible ? "show" : ""}`}>
-              <span className="eyebrow-dot" />
+            <div className={`hero-eyebrow${visible ? " show" : ""}`}>
+              <span className="eyebrow-pulse" />
               Admissions Open · Session 2026–27
             </div>
 
             {/* Headline */}
-            <h1 className={`hero-headline ${visible ? "show" : ""}`}>
+            <h1 className={`hero-headline${visible ? " show" : ""}`}>
               Nurturing Minds,{" "}
-              <span className={`headline-accent ${visible ? "show" : ""}`}>
-                Building Futures
-              </span>
-              <br />
-              at NVB Public School
+              <span className="hl-accent">Building Futures</span>
+              <br />at NVB Public School
             </h1>
 
-            {/* Subheading */}
-            <p className={`hero-sub ${visible ? "show" : ""}`}>
-              A centre of academic excellence in Rohtak offering innovative learning,
-              modern facilities, and holistic character development — from Pre-Primary
-              to Class 12.
+            {/* Sub */}
+            <p className={`hero-sub${visible ? " show" : ""}`}>
+              A centre of academic excellence at VPO Dhamar, Rohtak — where
+              every child grows with knowledge, values, and confidence to face
+              a dynamic world.
             </p>
 
-            {/* CTA Buttons */}
-            <div className={`hero-ctas ${visible ? "show" : ""}`}>
-              <a href="#apply" className="btn-primary">
-                Apply for Admission
-                <span className="arrow">→</span>
+            {/* Feature tags */}
+            <div className={`hero-features${visible ? " show" : ""}`}>
+              {FEATURES.map((f) => (
+                <span key={f.text} className="feat-tag">
+                  <span>{f.icon}</span> {f.text}
+                </span>
+              ))}
+            </div>
+
+            {/* CTAs */}
+            <div className={`hero-ctas${visible ? " show" : ""}`}>
+              <a
+                className="btn-primary"
+                href="#apply"
+                onClick={(e) => {
+                  e.preventDefault();
+                  document.getElementById("apply")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                }}
+              >
+                🎓 Apply Now
+                <span className="btn-arrow">→</span>
               </a>
-              <a href="#about" className="btn-secondary">
-                🎓 Explore School
+              <a
+                className="btn-secondary"
+                href="#about"
+                onClick={(e) => {
+                  e.preventDefault();
+                  document.getElementById("about")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                }}
+              >
+                🏫 Explore School
               </a>
             </div>
 
             {/* Stats */}
-            <div className={`hero-stats ${visible ? "show" : ""}`}>
-              {stats.map((s, i) => (
-                <>
-                  <div className="stat-item" key={s.label}>
-                    <span className="stat-value">{s.value}</span>
-                    <span className="stat-label">{s.label}</span>
-                  </div>
-                  {i < stats.length - 1 && <div className="stat-divider" key={`d${i}`} />}
-                </>
+            <div className={`hero-stats${visible ? " show" : ""}`}>
+              {stats.map((s) => (
+                <div key={s.label} className="stat-item">
+                  <div className="stat-value">{s.value}</div>
+                  <div className="stat-label">{s.label}</div>
+                </div>
               ))}
             </div>
           </div>
-        </div>
 
-        {/* ── Floating Admission Card ── */}
-        <div className={`admission-card ${visible ? "show" : ""}`}>
-          <div className="card-header">
-            <div className="card-icon">🎉</div>
-            <div>
-              <div className="card-title">Special Admission Offers</div>
-              <div className="card-subtitle">Session 2026–27 · VPO Dhamar, Rohtak</div>
+          {/* Scroll hint (bottom-center of left panel) */}
+          <div className="scroll-hint">
+            <div className="scroll-mouse">
+              <div className="scroll-wheel" />
             </div>
+            Scroll
+          </div>
+        </div>
+
+        {/* ════════════ RIGHT — Campus Image ════════════ */}
+        <div className="hero-right">
+          <img
+            className={`hero-campus-img${imgLoaded ? " loaded" : ""}`}
+            src={campusImg}
+            alt="NVB Public School Campus — aerial view"
+            onLoad={() => setImgLoaded(true)}
+          />
+          <div className="hero-img-overlay" />
+
+          {/* Location badge */}
+          <div className={`location-badge${visible ? " show" : ""}`}>
+            <span className="loc-dot" />
+            📍 VPO Dhamar, Rohtak
           </div>
 
-          {discountOffers.map((offer, i) => (
-            <div
-              className={`offer-row ${i === activeOffer ? "current" : ""}`}
-              key={offer.deadline}
-            >
-              <div>
-                <div className="offer-off-label">UP TO</div>
-                <div className="offer-pct" style={{ color: offer.color }}>
-                  {offer.off} OFF
-                </div>
-              </div>
-              <div className="offer-deadline">Till {offer.deadline}</div>
+          {/* Floating admission discount card */}
+          <div className={`admission-card${visible ? " show" : ""}`}>
+            <div className="ac-label">🎉 Limited Time Offer</div>
+            <div className="ac-offer" style={{ color: offer.color }}>
+              {offer.off} OFF
             </div>
-          ))}
-
-          <div className="card-free-badge">
-            🌟 Admission FREE for New Students
+            <div className="ac-deadline">
+              Valid till {offer.deadline}
+            </div>
+            <div className="ac-divider" />
+            <div className="ac-free">✅ Admission FREE for new students</div>
           </div>
         </div>
 
-        {/* ── Location pill ── */}
-        <div className={`location-pill ${visible ? "show" : ""}`}>
-          <div className="location-icon">📍</div>
-          VPO Dhamar, Rohtak, Haryana
-        </div>
-
-        {/* ── Scroll hint ── */}
-        <div className="scroll-hint">
-          <div className="scroll-mouse">
-            <div className="scroll-wheel" />
-          </div>
-          Scroll
-        </div>
       </section>
     </>
   );

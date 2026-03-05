@@ -5,6 +5,7 @@ import Academics from "./components/Academics";
 import Admissions from "./components/Admission";
 import Activities from "./components/Activities";
 import Infrastructure from "./components/Infrastructure";
+import Gallery from "./components/Gallery"
 function App() {
   return (
     <>
@@ -15,6 +16,7 @@ function App() {
     <Admissions/>
     <Activities/>
     <Infrastructure/>
+    <Gallery/>
     </>
   );
 }

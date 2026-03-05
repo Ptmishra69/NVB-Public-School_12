@@ -1,5 +1,21 @@
 import { useState, useEffect, useRef } from "react";
 
+import infClHero from "./images/inf_cl_hero.jpg";
+import infClG1   from "./images/inf_cl_g1.jpg";
+import infClG2   from "./images/inf_cl_g2.jpg";
+import infLabHero from "./images/inf_lab_hero.jpg";
+import infLabG1  from "./images/inf_lab_g1.jpg";
+import infLabG2  from "./images/inf_lab_g2.jpg";
+import infLibHero from "./images/inf_lib_hero.jpg";
+import infLibG1  from "./images/inf_lib_g1.jpg";
+import infLibG2  from "./images/inf_lib_g2.jpg";
+import infSpHero from "./images/inf_sp_hero.jpg";
+import infSpG1   from "./images/inf_sp_g1.jpg";
+import infSpG2   from "./images/inf_sp_g2.jpg";
+import infSfHero from "./images/inf_sf_hero.jpg";
+import infSfG1   from "./images/inf_sf_g1.jpg";
+import infSfG2   from "./images/inf_sf_g2.jpg";
+
 /* ─────────────────────────────────────────
    DATA
 ───────────────────────────────────────── */
@@ -9,31 +25,24 @@ const FACILITIES = [
     label: "Classrooms",
     emoji: "🏫",
     color: "#2347c5",
-    colorLight: "#f0f4ff",
-    colorBorder: "#c8d8f8",
-    gradient: "linear-gradient(135deg,#1a2e6e,#2347c5)",
+    grad: ["#1a2e6e", "#2347c5"],
+    darkBg: "#060f2e",
     tagline: "Where Every Lesson Comes Alive",
-    overview:
-      "Spacious, well-ventilated classrooms designed to inspire curiosity and focus. Each room is equipped with modern furniture, natural lighting, and digital learning tools — creating the ideal environment for academic excellence at every level.",
+    overview: "Spacious, well-ventilated classrooms designed to inspire curiosity and focus. Each room is equipped with modern furniture, natural lighting and digital learning tools — creating the ideal environment for academic excellence.",
+    longDesc: "From the ground floor to the upper halls, every classroom at NVB is built with student comfort in mind. Bright walls, organised displays and a focused atmosphere make each room a space where students want to learn and teachers love to teach.",
+    stats: [{ v:"20+", l:"Classrooms" }, { v:"35–40", l:"Per Room" }, { v:"Smart", l:"Boards" }, { v:"100%", l:"Ventilated" }],
     features: [
-      { icon: "🖥️", title: "Smart Boards",         desc: "Interactive digital boards for engaging, multimedia-rich lessons across all subjects." },
-      { icon: "💡", title: "Natural Lighting",       desc: "Large windows designed for optimal natural light, creating a calm, focused atmosphere." },
-      { icon: "🪑", title: "Ergonomic Furniture",   desc: "Age-appropriate desks and chairs ensuring comfort and posture throughout the school day." },
-      { icon: "❄️", title: "Climate Controlled",    desc: "Fans and ventilation systems maintaining a comfortable temperature year-round." },
-      { icon: "📡", title: "Digital Connectivity",  desc: "Classrooms wired for projectors and audio systems for rich multimedia teaching." },
-      { icon: "🔇", title: "Quiet & Focused",       desc: "Room layout and design minimise distractions and maximise focus in every session." },
+      { icon:"🖥️", title:"Smart Boards",        desc:"Interactive digital boards for engaging, multimedia-rich lessons across all subjects." },
+      { icon:"💡", title:"Natural Lighting",      desc:"Large windows designed for optimal natural light and a calm, focused atmosphere." },
+      { icon:"🪑", title:"Ergonomic Furniture",  desc:"Age-appropriate desks and chairs ensuring comfort and posture throughout the day." },
+      { icon:"❄️", title:"Climate Controlled",   desc:"Fans and ventilation systems maintaining a comfortable temperature year-round." },
+      { icon:"📡", title:"Digital Connectivity", desc:"Classrooms wired for projectors and audio systems for rich multimedia teaching." },
+      { icon:"🔇", title:"Quiet & Focused",      desc:"Room layout and design minimise distractions and maximise concentration." },
     ],
-    stats: [
-      { v: "20+",   l: "Classrooms" },
-      { v: "35–40", l: "Students/Room" },
-      { v: "Smart", l: "Boards" },
-      { v: "100%",  l: "Ventilated" },
-    ],
-    photos: [
-      { label: "Main Classroom View",  hint: "Wide angle of seating & board" },
-      { label: "Smart Board in Use",   hint: "Teacher demonstrating on board" },
-      { label: "Classroom Corridor",   hint: "Outside view & doorway" },
-      { label: "Students at Desks",    hint: "Students focused on lesson" },
+    gallery: [
+      { img: infClHero, caption: "NVB campus — multi-storey building with modern architecture" },
+      { img: infClG1,   caption: "Covered corridor and staircase — safe student movement" },
+      { img: infClG2,   caption: "Aerial campus view — spacious and well-planned layout" },
     ],
   },
   {
@@ -41,31 +50,24 @@ const FACILITIES = [
     label: "Labs",
     emoji: "🔬",
     color: "#00897b",
-    colorLight: "#f0faf6",
-    colorBorder: "#b2dfdb",
-    gradient: "linear-gradient(135deg,#00695c,#00c853)",
+    grad: ["#00695c", "#00c853"],
+    darkBg: "#001a17",
     tagline: "Hands-On Science & Technology",
-    overview:
-      "Our modern laboratories give students the opportunity to experience science and technology beyond textbooks. Equipped with quality instruments and guided by expert faculty, labs turn theory into discovery and build a foundation for future innovators.",
+    overview: "Our modern laboratories give students the opportunity to experience science and technology beyond textbooks. Equipped with quality instruments guided by expert faculty, labs turn theory into discovery.",
+    longDesc: "The science and computer labs at NVB are fully equipped and maintained to the highest standard. Students from Class 6 onwards have regular practical sessions that reinforce theoretical concepts and build scientific thinking and digital literacy.",
+    stats: [{ v:"4", l:"Labs" }, { v:"30+", l:"Computers" }, { v:"Fast", l:"Internet" }, { v:"Safe", l:"Environment" }],
     features: [
-      { icon: "⚗️", title: "Physics Lab",           desc: "Mechanics, optics, electricity and modern physics experiments for Classes 9–12." },
-      { icon: "🧪", title: "Chemistry Lab",          desc: "Fully stocked with reagents, glassware and safety equipment for practical chemistry." },
-      { icon: "🌿", title: "Biology Lab",            desc: "Microscopes, specimens, charts and dissection kits for life science exploration." },
-      { icon: "💻", title: "Computer Lab",           desc: "Modern PCs with high-speed internet, programming tools and MS Office for all classes." },
-      { icon: "🦺", title: "Safety First",           desc: "All labs equipped with fire extinguishers, first aid kits and safety guidelines." },
-      { icon: "👨‍🔬", title: "Expert Lab Staff",      desc: "Dedicated lab assistants trained to support practical sessions safely and effectively." },
+      { icon:"⚗️", title:"Physics Lab",          desc:"Mechanics, optics, electricity and modern physics experiments for Classes 9–12." },
+      { icon:"🧪", title:"Chemistry Lab",         desc:"Fully stocked with reagents, glassware and safety equipment for practical chemistry." },
+      { icon:"🌿", title:"Biology Lab",           desc:"Microscopes, specimens, charts and dissection kits for life science exploration." },
+      { icon:"💻", title:"Computer Lab",          desc:"Modern PCs with high-speed internet, programming tools and MS Office for all classes." },
+      { icon:"🦺", title:"Safety First",          desc:"All labs equipped with fire extinguishers, first aid kits and safety guidelines." },
+      { icon:"👨‍🔬", title:"Expert Lab Staff",     desc:"Dedicated lab assistants trained to support practical sessions safely and effectively." },
     ],
-    stats: [
-      { v: "4",    l: "Labs" },
-      { v: "30+",  l: "Computers" },
-      { v: "Fast", l: "Internet" },
-      { v: "Safe", l: "Environment" },
-    ],
-    photos: [
-      { label: "Science Lab Overview", hint: "Full lab with all equipment" },
-      { label: "Chemistry Bench",      hint: "Close-up of apparatus & reagents" },
-      { label: "Computer Lab",         hint: "Row of computers with students" },
-      { label: "Biology Specimens",    hint: "Microscope and bio models" },
+    gallery: [
+      { img: infLabHero, caption: "Science lab — red benches, blue dividers and full equipment" },
+      { img: infLabG1,   caption: "Lab apparatus — microscope and experiment kits" },
+      { img: infLabG2,   caption: "Lab workspace with glassware and scientific instruments" },
     ],
   },
   {
@@ -73,31 +75,24 @@ const FACILITIES = [
     label: "Library",
     emoji: "📚",
     color: "#f57f17",
-    colorLight: "#fff8e1",
-    colorBorder: "#ffe082",
-    gradient: "linear-gradient(135deg,#e65100,#ffc107)",
+    grad: ["#e65100", "#ffc107"],
+    darkBg: "#1a0c00",
     tagline: "Knowledge Without Boundaries",
-    overview:
-      "The NVB Library is a quiet sanctuary of knowledge — stocked with thousands of books spanning academics, literature, science, history and beyond. A dedicated reading zone invites students to explore, imagine and grow beyond the boundaries of the syllabus.",
+    overview: "The NVB Library is a quiet sanctuary of knowledge — stocked with thousands of books spanning academics, literature, science, history and beyond. A dedicated reading zone invites students to explore and grow.",
+    longDesc: "Lined with well-organised shelves, motivational displays and a comfortable reading area, the library is a cherished space for NVB students. It supports academic learning, independent research and a lifelong love of reading.",
+    stats: [{ v:"2000+", l:"Books" }, { v:"Quiet", l:"Study Zone" }, { v:"Daily", l:"Newspapers" }, { v:"All", l:"Classes" }],
     features: [
-      { icon: "📖", title: "Academic Collection",    desc: "Complete CBSE/State Board textbooks and reference material for all classes." },
-      { icon: "📰", title: "Newspapers & Journals",  desc: "Daily newspapers and educational journals for current awareness and broader knowledge." },
-      { icon: "🎯", title: "Competitive Exam Books", desc: "Books for NTSE, Olympiads, JEE, NEET and other competitive examinations." },
-      { icon: "🌍", title: "General Knowledge",      desc: "Encyclopaedias, atlases, GK books and magazines for a well-rounded education." },
-      { icon: "🪑", title: "Quiet Reading Zone",     desc: "Peaceful seating area for reading, self-study and personal research sessions." },
-      { icon: "🔖", title: "Book Lending System",    desc: "Organised system allowing students to borrow books for home reading and project work." },
+      { icon:"📖", title:"Academic Collection",   desc:"Complete CBSE textbooks and reference material for all classes and subjects." },
+      { icon:"📰", title:"Newspapers & Journals", desc:"Daily newspapers and educational journals for current awareness and broader knowledge." },
+      { icon:"🎯", title:"Competitive Exam Books",desc:"Books for NTSE, Olympiads, JEE, NEET and other competitive examinations." },
+      { icon:"🌍", title:"General Knowledge",     desc:"Encyclopaedias, atlases, GK books and magazines for a well-rounded education." },
+      { icon:"🪑", title:"Quiet Reading Zone",    desc:"Peaceful seating area for reading, self-study and personal research sessions." },
+      { icon:"🔖", title:"Book Lending System",   desc:"Organised system allowing students to borrow books for home reading and project work." },
     ],
-    stats: [
-      { v: "2000+", l: "Books" },
-      { v: "Quiet", l: "Study Zone" },
-      { v: "Daily", l: "Newspapers" },
-      { v: "All",   l: "Classes" },
-    ],
-    photos: [
-      { label: "Library Hall",         hint: "Wide view of bookshelves & aisles" },
-      { label: "Reading Zone",         hint: "Students reading at tables" },
-      { label: "Book Collection",      hint: "Shelves organised by subject" },
-      { label: "Library Desk",         hint: "Librarian and issue counter" },
+    gallery: [
+      { img: infLibHero, caption: "NVB Library — spacious hall with reading tables and bookshelves" },
+      { img: infLibG1,   caption: "Book collection — academic, GK and competitive exam resources" },
+      { img: infLibG2,   caption: "Reading zone — comfortable seating for quiet study" },
     ],
   },
   {
@@ -105,31 +100,24 @@ const FACILITIES = [
     label: "Sports Facilities",
     emoji: "⚽",
     color: "#e53935",
-    colorLight: "#fff5f5",
-    colorBorder: "#ffcdd2",
-    gradient: "linear-gradient(135deg,#b71c1c,#ff5722)",
+    grad: ["#b71c1c", "#ff5722"],
+    darkBg: "#1a0505",
     tagline: "Play Hard. Train Harder.",
-    overview:
-      "A sprawling sports ground and well-maintained facilities support the physical development of every NVB student. We firmly believe sport is not a break from learning — it IS learning. Fitness, discipline and teamwork are built right here on our field.",
+    overview: "A sprawling sports ground and well-maintained facilities support the physical development of every NVB student. We firmly believe sport builds character — discipline, teamwork and perseverance are built right here.",
+    longDesc: "The NVB sports ground hosts our Annual Sports Day, daily PT sessions and inter-house competitions throughout the year. The large open field provides ample space for cricket, football, volleyball and athletics, ensuring every student stays physically active.",
+    stats: [{ v:"Large", l:"Ground" }, { v:"5+", l:"Sports" }, { v:"Daily", l:"PT Classes" }, { v:"Annual", l:"Sports Day" }],
     features: [
-      { icon: "🏏", title: "Cricket Ground",         desc: "Full-sized cricket field with pitch, boundary markings and practice nets." },
-      { icon: "⚽", title: "Football Field",         desc: "Marked football ground with goal posts for practice and inter-house matches." },
-      { icon: "🏐", title: "Volleyball Court",       desc: "Concrete volleyball court with net posts for competitive play and PE classes." },
-      { icon: "🏃", title: "Athletics Track",        desc: "Running track used for sprints, relay training and Annual Sports Day events." },
-      { icon: "🏸", title: "Indoor Sports Area",     desc: "Covered space for badminton, table tennis and indoor recreational activities." },
-      { icon: "🏋️", title: "Daily PT Sessions",      desc: "Structured physical training for all classes building strength, flexibility and stamina." },
+      { icon:"🏏", title:"Cricket Ground",        desc:"Full-sized cricket field with pitch, boundary markings and practice nets." },
+      { icon:"⚽", title:"Football Field",        desc:"Marked football ground with goal posts for practice and inter-house matches." },
+      { icon:"🏐", title:"Volleyball Court",      desc:"Concrete volleyball court with net posts for competitive play and PE classes." },
+      { icon:"🏃", title:"Athletics Track",       desc:"Running track used for sprints, relay training and Annual Sports Day events." },
+      { icon:"🏸", title:"Indoor Sports Area",    desc:"Covered space for badminton, table tennis and indoor recreational activities." },
+      { icon:"🏋️", title:"Daily PT Sessions",     desc:"Structured physical training for all classes building strength and stamina." },
     ],
-    stats: [
-      { v: "Large", l: "Ground" },
-      { v: "5+",    l: "Sports" },
-      { v: "Daily", l: "PT Classes" },
-      { v: "Annual",l: "Sports Day" },
-    ],
-    photos: [
-      { label: "Main Sports Ground",    hint: "Wide view of entire ground" },
-      { label: "Cricket Practice Nets", hint: "Students practising batting" },
-      { label: "Football Field",        hint: "Goal post and field marking" },
-      { label: "Athletics Track",       hint: "Students during sprint event" },
+    gallery: [
+      { img: infSpHero, caption: "NVB sports ground — volleyball court and open field" },
+      { img: infSpG1,   caption: "Annual Sports Day — march-past and athletics events" },
+      { img: infSpG2,   caption: "Ground view — spacious field for cricket and football" },
     ],
   },
   {
@@ -137,31 +125,24 @@ const FACILITIES = [
     label: "Safety & Transport",
     emoji: "🔒",
     color: "#6a1b9a",
-    colorLight: "#f5eeff",
-    colorBorder: "#ce93d8",
-    gradient: "linear-gradient(135deg,#4a148c,#ab47bc)",
+    grad: ["#4a148c", "#ab47bc"],
+    darkBg: "#0e0018",
     tagline: "Safe Today. Secure Tomorrow.",
-    overview:
-      "The safety and well-being of every student is our absolute highest priority. NVB is equipped with comprehensive security infrastructure and a reliable transport network — giving every parent complete peace of mind from the moment their child leaves home.",
+    overview: "The safety and well-being of every student is our absolute highest priority. NVB is equipped with comprehensive security infrastructure and a reliable transport network — giving every parent complete peace of mind.",
+    longDesc: "From the moment a student arrives at our prominently secured main gate to when they return home safely, NVB maintains a vigilant and caring environment. Our CCTV systems, trained staff and clean facilities reflect our unwavering commitment to student welfare.",
+    stats: [{ v:"CCTV", l:"Surveillance" }, { v:"Clean", l:"Sanitation" }, { v:"Bus", l:"Routes" }, { v:"24/7", l:"Security" }],
     features: [
-      { icon: "📹", title: "CCTV Surveillance",       desc: "High-definition cameras across all corridors, classrooms and entry points." },
-      { icon: "🚪", title: "Controlled Entry & Exit", desc: "No student leaves campus without authorised guardian pickup — verified every day." },
-      { icon: "👮", title: "Trained Security Staff",  desc: "Dedicated security personnel present throughout school hours, every single day." },
-      { icon: "🚌", title: "School Bus Service",      desc: "Reliable buses covering major routes in and around Rohtak with trained drivers." },
-      { icon: "🧯", title: "Fire Safety Equipment",   desc: "Fire extinguishers, smoke detectors and clearly marked emergency exits across campus." },
-      { icon: "💧", title: "Safe Drinking Water",     desc: "Purified RO water dispensers regularly maintained and tested for student health." },
+      { icon:"📹", title:"CCTV Surveillance",        desc:"High-definition cameras across all corridors, classrooms and entry points." },
+      { icon:"🚪", title:"Controlled Entry & Exit",  desc:"No student leaves campus without authorised guardian pickup — verified every day." },
+      { icon:"👮", title:"Trained Security Staff",   desc:"Dedicated security personnel present throughout school hours, every day." },
+      { icon:"🚌", title:"School Bus Service",       desc:"Reliable buses covering major routes in and around Rohtak with trained drivers." },
+      { icon:"🧯", title:"Fire Safety Equipment",    desc:"Fire extinguishers, smoke detectors and clearly marked emergency exits." },
+      { icon:"💧", title:"Safe Drinking Water",      desc:"Purified RO water dispensers regularly maintained and tested for student health." },
     ],
-    stats: [
-      { v: "24/7",   l: "CCTV Active" },
-      { v: "Safe",   l: "Bus Routes" },
-      { v: "Secure", l: "Campus" },
-      { v: "RO",     l: "Pure Water" },
-    ],
-    photos: [
-      { label: "CCTV Monitor Room",     hint: "Screens showing camera feeds" },
-      { label: "School Bus",            hint: "Bus at school gate with students" },
-      { label: "School Main Gate",      hint: "Entrance with security staff" },
-      { label: "Water Purifier Unit",   hint: "RO dispenser installation" },
+    gallery: [
+      { img: infSfHero, caption: "NVB Public School main gate — secure and prominent entry" },
+      { img: infSfG1,   caption: "Clean sanitation facilities — well maintained washrooms" },
+      { img: infSfG2,   caption: "School bus at campus — safe transport for students" },
     ],
   },
 ];
@@ -169,482 +150,495 @@ const FACILITIES = [
 /* ─────────────────────────────────────────
    HOOK
 ───────────────────────────────────────── */
-function useInView(threshold = 0.07) {
+function useInView(threshold = 0.08) {
   const ref = useRef(null);
   const [inView, setInView] = useState(false);
   useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
+    const el = ref.current; if (!el) return;
     const obs = new IntersectionObserver(
       ([e]) => { if (e.isIntersecting) { setInView(true); obs.disconnect(); } },
       { threshold }
     );
-    obs.observe(el);
-    return () => obs.disconnect();
+    obs.observe(el); return () => obs.disconnect();
   }, []);
   return [ref, inView];
 }
 
 /* ─────────────────────────────────────────
-   PHOTO PLACEHOLDER
+   LIGHTBOX
 ───────────────────────────────────────── */
-function PhotoPH({ label, hint, color, colorLight, colorBorder, emoji }) {
+function Lightbox({ images, startIdx, onClose }) {
+  const [idx, setIdx] = useState(startIdx);
+  useEffect(() => {
+    const h = e => {
+      if (e.key === "Escape")      onClose();
+      if (e.key === "ArrowRight")  setIdx(i => (i + 1) % images.length);
+      if (e.key === "ArrowLeft")   setIdx(i => (i - 1 + images.length) % images.length);
+    };
+    window.addEventListener("keydown", h);
+    document.body.style.overflow = "hidden";
+    return () => { window.removeEventListener("keydown", h); document.body.style.overflow = ""; };
+  }, [images, onClose]);
+  const img = images[idx];
   return (
-    <div className="infph" style={{ "--pc": color, "--pl": colorLight, "--pb": colorBorder }}>
-      {/* Corner brackets */}
-      <span className="infph-c infph-tl" /><span className="infph-c infph-tr" />
-      <span className="infph-c infph-bl" /><span className="infph-c infph-br" />
-      <div className="infph-body">
-        <div className="infph-icon">{emoji}</div>
-        <div className="infph-name">{label}</div>
-        <div className="infph-hint">{hint}</div>
-        <div className="infph-badge">📷 Client Photo</div>
+    <div className="inf-lb-overlay" onClick={onClose}>
+      <div className="inf-lb-box" onClick={e => e.stopPropagation()}>
+        <button className="inf-lb-close" onClick={onClose}>✕</button>
+        <button className="inf-lb-prev" onClick={() => setIdx(i => (i - 1 + images.length) % images.length)}>‹</button>
+        <img src={img.img} alt={img.caption} className="inf-lb-img" />
+        <button className="inf-lb-next" onClick={() => setIdx(i => (i + 1) % images.length)}>›</button>
+        <div className="inf-lb-caption">{img.caption}</div>
+        <div className="inf-lb-counter">{idx + 1} / {images.length}</div>
       </div>
     </div>
+  );
+}
+
+/* ─────────────────────────────────────────
+   GALLERY
+───────────────────────────────────────── */
+function Gallery({ images, color, inView }) {
+  const [lb, setLb] = useState(null);
+  return (
+    <>
+      {lb !== null && <Lightbox images={images} startIdx={lb} onClose={() => setLb(null)} />}
+      <div className="inf-gal-grid">
+        {images.map((img, i) => (
+          <div
+            key={i}
+            className={`inf-gal-item fade-up ${inView ? "vis" : ""}`}
+            style={{ "--d": `${0.05 * i}s` }}
+            onClick={() => setLb(i)}
+          >
+            <img src={img.img} alt={img.caption} className="inf-gal-img" />
+            <div className="inf-gal-overlay" style={{ background: `linear-gradient(to top, ${color}dd 0%, transparent 55%)` }}>
+              <span className="inf-gal-caption">{img.caption}</span>
+              <span className="inf-gal-zoom">🔍</span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </>
   );
 }
 
 /* ─────────────────────────────────────────
    FACILITY BLOCK
 ───────────────────────────────────────── */
-function FacilityBlock({ facility, index, inView }) {
-  const isEven = index % 2 === 0;
+function FacilityBlock({ facility: f, inView }) {
   return (
-    <div
-      className="infb"
-      id={facility.id}
-      style={{ background: isEven ? "#ffffff" : "#f8faff" }}
-    >
-      <div className="infb-stripe" style={{ background: facility.gradient }} />
-      <div className="infb-inner">
+    <div className="inf-block" id={`inf-${f.id}`}>
 
-        {/* Header */}
-        <div className={`infb-header fade-up ${inView ? "vis" : ""}`} style={{ "--d": "0s" }}>
-          <div className="infb-header-l">
-            <div className="infb-ebox" style={{ background: facility.colorLight, borderColor: facility.colorBorder }}>
-              {facility.emoji}
-            </div>
-            <div>
-              <div className="infb-eyebrow" style={{ color: facility.color }}>
-                <span className="infb-edot" style={{ background: facility.color }} />
-                Facility {String(index + 1).padStart(2, "0")} · Infrastructure
-              </div>
-              <h3 className="infb-title">{facility.label}</h3>
-              <div className="infb-tagline" style={{ color: facility.color }}>{facility.tagline}</div>
-            </div>
+      {/* Hero */}
+      <div className={`inf-hero fade-up ${inView ? "vis" : ""}`} style={{ "--d": "0s" }}>
+        <img src={f.hero} alt={f.tagline} className="inf-hero-img" />
+        <div className="inf-hero-overlay" style={{ background: `linear-gradient(120deg, ${f.darkBg}f0 0%, ${f.darkBg}99 55%, ${f.darkBg}33 100%)` }} />
+        <div className="inf-hero-content">
+          <div className="inf-hero-badge" style={{ background: `${f.color}28`, borderColor: `${f.color}55`, color: f.color }}>
+            {f.emoji} {f.label}
           </div>
-          <div className="infb-stats">
-            {facility.stats.map(s => (
-              <div key={s.l} className="infb-stat" style={{ background: facility.colorLight, borderColor: facility.colorBorder }}>
-                <div className="infb-stat-v" style={{ color: facility.color }}>{s.v}</div>
-                <div className="infb-stat-l">{s.l}</div>
+          <h2 className="inf-hero-title">{f.tagline}</h2>
+          <p className="inf-hero-desc">{f.overview}</p>
+          <div className="inf-hero-stats">
+            {f.stats.map(s => (
+              <div key={s.l} className="inf-stat">
+                <div className="inf-stat-val" style={{ color: f.color }}>{s.v}</div>
+                <div className="inf-stat-lbl">{s.l}</div>
               </div>
             ))}
           </div>
         </div>
-
-        <div className="infb-rule" style={{ background: facility.colorBorder }} />
-
-        {/* Content grid — alternating */}
-        <div className={`infb-grid ${!isEven ? "infb-flip" : ""}`}>
-
-          {/* Text */}
-          <div className={`fade-up ${inView ? "vis" : ""}`} style={{ "--d": "0.1s" }}>
-            <p className="infb-overview">{facility.overview}</p>
-            <div className="infb-feat-label" style={{ color: facility.color }}>
-              <span className="infb-edot" style={{ background: facility.color }} />
-              Key Features & Highlights
-            </div>
-            <div className="infb-feat-grid">
-              {facility.features.map((f, i) => (
-                <div
-                  key={f.title}
-                  className={`infb-feat fade-up ${inView ? "vis" : ""}`}
-                  style={{ "--d": `${0.16 + i * 0.07}s`, "--fc": facility.color, "--fl": facility.colorLight, "--fb": facility.colorBorder }}
-                >
-                  <div className="infb-ficon" style={{ background: facility.colorLight }}>{f.icon}</div>
-                  <div>
-                    <div className="infb-ftitle" style={{ color: facility.color }}>{f.title}</div>
-                    <p className="infb-fdesc">{f.desc}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Photos */}
-          <div className={`fade-up ${inView ? "vis" : ""}`} style={{ "--d": "0.14s" }}>
-            <div className="infb-photo-head">
-              <span style={{ color: facility.color }}>📸</span> Photo Gallery
-              <span className="infb-photo-sub">— Replace with client photos</span>
-            </div>
-            <div className="infb-pgrid">
-              <div className="infb-pg-big">
-                <PhotoPH {...facility.photos[0]} color={facility.color} colorLight={facility.colorLight} colorBorder={facility.colorBorder} emoji={facility.emoji} />
-              </div>
-              <div className="infb-pg-sm">
-                <PhotoPH {...facility.photos[1]} color={facility.color} colorLight={facility.colorLight} colorBorder={facility.colorBorder} emoji={facility.emoji} />
-              </div>
-              <div className="infb-pg-sm">
-                <PhotoPH {...facility.photos[2]} color={facility.color} colorLight={facility.colorLight} colorBorder={facility.colorBorder} emoji={facility.emoji} />
-              </div>
-              <div className="infb-pg-wide">
-                <PhotoPH {...facility.photos[3]} color={facility.color} colorLight={facility.colorLight} colorBorder={facility.colorBorder} emoji={facility.emoji} />
-              </div>
-            </div>
-          </div>
-
-        </div>
       </div>
+
+      {/* About strip */}
+      <div className={`inf-about fade-up ${inView ? "vis" : ""}`} style={{ "--d": "0.1s" }}>
+        <div className="inf-about-bar" style={{ background: `linear-gradient(135deg, ${f.grad[0]}, ${f.grad[1]})` }} />
+        <p className="inf-about-text">{f.longDesc}</p>
+      </div>
+
+      {/* Features grid */}
+      <div className={`inf-sec-label fade-up ${inView ? "vis" : ""}`} style={{ "--d": "0.14s" }}>
+        <span className="inf-dot" style={{ background: f.color }} /> Key Features
+      </div>
+      <div className="inf-features-grid">
+        {f.features.map((ft, i) => (
+          <div
+            key={ft.title}
+            className={`inf-feat-card fade-up ${inView ? "vis" : ""}`}
+            style={{ "--d": `${0.18 + i * 0.06}s`, "--fc": f.color }}
+          >
+            <div className="inf-feat-icon">{ft.icon}</div>
+            <div className="inf-feat-title">{ft.title}</div>
+            <div className="inf-feat-desc">{ft.desc}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Gallery */}
+      <div className={`inf-sec-label fade-up ${inView ? "vis" : ""}`} style={{ "--d": "0.35s" }}>
+        <span className="inf-dot" style={{ background: f.color }} /> Photo Gallery
+        <span className="inf-gal-hint">Click any photo to preview in full</span>
+      </div>
+      <Gallery images={f.gallery} color={f.color} inView={inView} />
     </div>
   );
 }
 
 /* ─────────────────────────────────────────
-   MAIN
+   MAIN COMPONENT
 ───────────────────────────────────────── */
 export default function Infrastructure() {
   const [activeNav, setActiveNav] = useState("classrooms");
+  const [navStuck,  setNavStuck]  = useState(false);
   const [headerRef, headerInView] = useInView(0.1);
-  const [sectionViews, setSectionViews] = useState({});
+  const [bodyRef,   bodyInView]   = useInView(0.03);
+  const sectionRef = useRef(null);
 
+  /* sticky logic — same pattern as Activities */
   useEffect(() => {
-    const obs = [];
+    const handle = () => {
+      const sec = sectionRef.current; if (!sec) return;
+      const { top, bottom } = sec.getBoundingClientRect();
+      setNavStuck(top <= 104 && bottom > 164);
+    };
+    window.addEventListener("scroll", handle, { passive: true });
+    return () => window.removeEventListener("scroll", handle);
+  }, []);
+
+  /* highlight active section as user scrolls */
+  useEffect(() => {
+    const obs = new IntersectionObserver(
+      entries => entries.forEach(e => { if (e.isIntersecting) setActiveNav(e.target.dataset.infId); }),
+      { rootMargin: "-30% 0px -60% 0px" }
+    );
     FACILITIES.forEach(f => {
-      const el = document.getElementById(f.id);
-      if (!el) return;
-      const o1 = new IntersectionObserver(([e]) => { if (e.isIntersecting) setActiveNav(f.id); }, { threshold: 0.2 });
-      o1.observe(el); obs.push(o1);
-      const o2 = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setSectionViews(p => ({ ...p, [f.id]: true })); o2.disconnect(); } }, { threshold: 0.06 });
-      o2.observe(el); obs.push(o2);
+      const el = document.getElementById(`inf-${f.id}`);
+      if (el) { el.dataset.infId = f.id; obs.observe(el); }
     });
-    return () => obs.forEach(o => o.disconnect());
+    return () => obs.disconnect();
   }, []);
 
   const scrollTo = id => {
-    const el = document.getElementById(id);
-    if (el) { window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 76, behavior: "smooth" }); setActiveNav(id); }
+    const el = document.getElementById(`inf-${id}`); if (!el) return;
+    const offset = navStuck ? 166 : 112;
+    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - offset, behavior: "smooth" });
+    setActiveNav(id);
   };
 
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800;900&family=Nunito:wght@400;500;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800;900&family=Nunito:wght@400;500;600;700;800&display=swap');
+        :root { --main-nav: 104px; }
 
-        .inf-section { background:#fff; font-family:'Nunito',sans-serif; position:relative; overflow:hidden; }
-        .inf-section::before {
-          content:''; position:absolute; inset:0; pointer-events:none; z-index:0;
-          background:
-            radial-gradient(circle at 8% 12%, rgba(35,71,197,0.04) 0%, transparent 40%),
-            radial-gradient(circle at 92% 88%, rgba(255,112,67,0.04) 0%, transparent 40%),
-            linear-gradient(rgba(35,71,197,0.02) 1px,transparent 1px),
-            linear-gradient(90deg,rgba(35,71,197,0.02) 1px,transparent 1px);
-          background-size:100% 100%,100% 100%,54px 54px,54px 54px;
-        }
-
-        .fade-up {
-          opacity:0; transform:translateY(26px);
-          transition:opacity .6s ease var(--d,0s),transform .6s ease var(--d,0s);
-        }
-        .fade-up.vis { opacity:1; transform:translateY(0); }
+        .inf-section { background: #f7f9ff; font-family: 'Nunito', sans-serif; }
 
         /* ── HEADER ── */
-        .inf-hdr { position:relative; z-index:1; padding:90px 32px 0; text-align:center; max-width:1180px; margin:0 auto; }
+        .inf-header {
+          background: linear-gradient(135deg, #0b163a 0%, #1a2e6e 100%);
+          padding: 72px 0 0; text-align: center; position: relative; overflow: hidden;
+        }
+        .inf-header::before {
+          content: ''; position: absolute; inset: 0;
+          background-image: radial-gradient(rgba(56,182,255,0.07) 1.5px, transparent 1.5px);
+          background-size: 28px 28px;
+        }
+        .inf-hdr-inner { position: relative; z-index: 1; max-width: 720px; margin: 0 auto; padding: 0 32px; }
         .inf-eyebrow {
-          display:inline-flex; align-items:center; gap:8px;
-          background:rgba(35,71,197,0.07); border:1px solid rgba(35,71,197,0.18);
-          color:#2347c5; font-size:.77rem; font-weight:800; letter-spacing:2.5px;
-          text-transform:uppercase; padding:6px 18px; border-radius:100px; margin-bottom:20px;
+          display: inline-flex; align-items: center; gap: 8px;
+          background: rgba(56,182,255,0.12); border: 1px solid rgba(56,182,255,0.25);
+          color: #38b6ff; font-size: 0.72rem; font-weight: 800;
+          letter-spacing: 0.1em; text-transform: uppercase;
+          padding: 6px 18px; border-radius: 100px; margin-bottom: 16px;
         }
-        .inf-edot-pulse {
-          width:7px; height:7px; border-radius:50%; background:#2347c5;
-          animation:infBlink 1.6s ease-in-out infinite;
+        .inf-eyebrow-dot { width: 6px; height: 6px; border-radius: 50%; background: #38b6ff; }
+        .inf-main-title {
+          font-family: 'Baloo 2', cursive; font-weight: 900;
+          font-size: clamp(2rem, 4vw, 3rem); color: #fff; line-height: 1.12; margin-bottom: 14px;
         }
-        @keyframes infBlink{0%,100%{opacity:1}50%{opacity:.2}}
-        .inf-htitle {
-          font-family:'Baloo 2',cursive; font-weight:900;
-          font-size:clamp(2rem,4.5vw,3.2rem); color:#1a2e6e;
-          line-height:1.08; margin-bottom:14px;
-        }
-        .inf-htitle span { color:#2347c5; }
-        .inf-hsub { color:#6b7a99; font-size:1rem; line-height:1.75; max-width:520px; margin:0 auto 48px; }
+        .inf-main-title span { color: #38b6ff; }
+        .inf-main-sub { color: rgba(255,255,255,0.6); font-size: 0.97rem; line-height: 1.7; margin-bottom: 44px; }
 
-        /* Overview cards */
-        .inf-ovcards {
-          display:grid; grid-template-columns:repeat(5,1fr); gap:12px; padding-bottom:52px;
+        /* ── Overview cards — centred squares, UNCHANGED shape ── */
+        .inf-overview-cards {
+          display: flex; justify-content: center; gap: 14px; flex-wrap: wrap;
+          padding: 0 32px 52px; position: relative; z-index: 1;
         }
-        @media(max-width:860px){ .inf-ovcards{grid-template-columns:repeat(3,1fr);} }
-        @media(max-width:520px){ .inf-ovcards{grid-template-columns:repeat(2,1fr);} }
-        .inf-ovcard {
-          border-radius:18px; padding:20px 14px; text-align:center;
-          cursor:pointer; border:2px solid #e2e8f8; background:#fff;
-          transition:all .25s;
+        .inf-ov-card {
+          width: 170px; background: rgba(255,255,255,0.07);
+          border: 2px solid rgba(255,255,255,0.1);
+          border-radius: 18px; padding: 22px 14px 18px;
+          cursor: pointer; text-align: center;
+          transition: all 0.25s; backdrop-filter: blur(4px);
         }
-        .inf-ovcard:hover { transform:translateY(-4px); box-shadow:0 8px 24px rgba(0,0,0,.07); }
-        .inf-ovcard.inf-active { transform:translateY(-4px); box-shadow:0 6px 22px rgba(0,0,0,.12); }
-        .inf-ovec { font-size:2rem; display:block; margin-bottom:8px; }
-        .inf-ovname { font-family:'Baloo 2',cursive; font-weight:800; font-size:.82rem; line-height:1.25; }
-        .inf-ovarr { font-size:.7rem; margin-top:4px; font-weight:700; opacity:.7; }
+        .inf-ov-card:hover {
+          transform: translateY(-4px);
+          background: rgba(255,255,255,0.12);
+          border-color: rgba(255,255,255,0.2);
+        }
+        .inf-ov-card.active {
+          background: var(--cc); border-color: transparent;
+          transform: translateY(-6px);
+          box-shadow: 0 12px 36px var(--cs);
+        }
+        .inf-ov-emoji  { font-size: 2rem; margin-bottom: 8px; }
+        .inf-ov-label  { font-family: 'Baloo 2', cursive; font-weight: 800; font-size: 0.82rem; color: #fff; line-height: 1.25; margin-bottom: 4px; }
+        .inf-ov-tag    { font-size: 0.67rem; font-weight: 600; color: rgba(255,255,255,0.55); font-style: italic; }
 
-        /* ── STICKY NAV ── */
-        .inf-snav {
-          position:sticky; top:0; z-index:100;
-          background:rgba(255,255,255,.96); backdrop-filter:blur(12px);
-          border-bottom:1px solid #e2e8f8; box-shadow:0 2px 14px rgba(26,46,110,.06);
-          padding:0 32px;
+        /* ── STICKY SUBNAV — transparent/invisible until stuck ── */
+        .inf-subnav { background: transparent; z-index: 90; transition: background 0.3s, box-shadow 0.3s; }
+        .inf-subnav.stuck {
+          position: fixed; top: var(--main-nav); left: 0; right: 0;
+          background: #fff;
+          box-shadow: 0 4px 20px rgba(35,71,197,0.12);
+          border-bottom: 2px solid rgba(35,71,197,0.1);
         }
-        .inf-srow {
-          max-width:1180px; margin:0 auto; display:flex;
-          overflow-x:auto; scrollbar-width:none; gap:0;
+        .inf-subnav-inner {
+          max-width: 1180px; margin: 0 auto; padding: 0 32px;
+          display: flex; align-items: center; justify-content: center;
+          overflow-x: auto; scrollbar-width: none;
         }
-        .inf-srow::-webkit-scrollbar{display:none;}
-        .inf-sbtn {
-          display:flex; align-items:center; gap:7px; padding:15px 22px;
-          white-space:nowrap; flex-shrink:0;
-          font-family:'Baloo 2',cursive; font-weight:700; font-size:.87rem;
-          color:#6b7a99; background:none; border:none; cursor:pointer;
-          border-bottom:2.5px solid transparent; transition:all .22s;
-        }
-        .inf-sbtn:hover { color:#1a2e6e; }
-        .inf-sbtn.inf-active { color:var(--nc)!important; border-bottom-color:var(--nc); }
+        .inf-subnav-inner::-webkit-scrollbar { display: none; }
 
-        /* ── FACILITY BLOCKS ── */
-        .infb { position:relative; z-index:1; border-bottom:1px solid #edf0fa; }
-        .infb-stripe { height:4px; }
-        .infb-inner { max-width:1180px; margin:0 auto; padding:56px 32px 68px; }
-        @media(max-width:520px){ .infb-inner{padding:36px 20px 52px;} }
+        /* Buttons: zero-size invisible when not stuck, expand when stuck */
+        .inf-nav-btn {
+          display: flex; align-items: center; gap: 7px;
+          padding: 0; height: 0; overflow: hidden; opacity: 0;
+          font-size: 0; border: none; background: none; cursor: pointer;
+          white-space: nowrap; color: #6272a4;
+          font-family: 'Nunito', sans-serif; font-weight: 700;
+          border-bottom: 3px solid transparent; margin-bottom: -2px;
+          transition: padding 0.28s, height 0.28s, opacity 0.28s, font-size 0.28s, color 0.2s;
+        }
+        .inf-subnav.stuck .inf-nav-btn {
+          padding: 15px 20px; height: auto; opacity: 1; font-size: 0.84rem; overflow: visible;
+        }
+        .inf-subnav.stuck .inf-nav-btn:hover { color: #1a2e6e; }
+        .inf-subnav.stuck .inf-nav-btn.active {
+          color: var(--nb-color, #2347c5);
+          border-bottom-color: var(--nb-color, #2347c5);
+        }
+        .inf-subnav-spacer { height: 52px; display: none; }
+        .inf-subnav-spacer.visible { display: block; }
 
-        .infb-header {
-          display:flex; align-items:flex-start; justify-content:space-between;
-          gap:24px; flex-wrap:wrap; margin-bottom:28px;
-        }
-        .infb-header-l { display:flex; align-items:flex-start; gap:18px; }
-        .infb-ebox {
-          width:64px; height:64px; border-radius:18px; flex-shrink:0;
-          display:flex; align-items:center; justify-content:center;
-          font-size:2rem; border:2px solid;
-        }
-        .infb-eyebrow {
-          display:flex; align-items:center; gap:8px; font-size:.72rem;
-          font-weight:800; letter-spacing:2px; text-transform:uppercase; margin-bottom:5px;
-        }
-        .infb-edot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
-        .infb-title {
-          font-family:'Baloo 2',cursive; font-weight:900;
-          font-size:clamp(1.7rem,3.5vw,2.5rem); color:#1a2e6e; line-height:1.05; margin-bottom:4px;
-        }
-        .infb-tagline { font-size:.9rem; font-weight:700; font-style:italic; }
-        .infb-stats { display:flex; gap:10px; flex-wrap:wrap; align-items:flex-start; }
-        .infb-stat {
-          border:1.5px solid; border-radius:12px; padding:10px 16px;
-          text-align:center; min-width:72px; transition:transform .2s;
-        }
-        .infb-stat:hover { transform:translateY(-2px); }
-        .infb-stat-v { font-family:'Baloo 2',cursive; font-weight:900; font-size:1.2rem; line-height:1; }
-        .infb-stat-l { font-size:.68rem; color:#6b7a99; font-weight:700; text-transform:uppercase; letter-spacing:.5px; margin-top:2px; }
-        .infb-rule { height:1px; margin-bottom:36px; opacity:.35; }
+        /* ── CONTENT ── */
+        .inf-content { max-width: 1180px; margin: 0 auto; padding: 0 32px 80px; }
 
-        /* main grid */
-        .infb-grid { display:grid; grid-template-columns:1fr 1fr; gap:52px; align-items:start; }
-        .infb-flip { direction:rtl; }
-        .infb-flip>* { direction:ltr; }
-        @media(max-width:900px){ .infb-grid,.infb-flip{ grid-template-columns:1fr; direction:ltr!important; } }
+        .fade-up { opacity: 0; transform: translateY(22px); transition: opacity 0.6s ease var(--d,0s), transform 0.6s ease var(--d,0s); }
+        .fade-up.vis { opacity: 1; transform: translateY(0); }
 
-        .infb-overview { font-size:.97rem; color:#3a4460; line-height:1.82; margin-bottom:30px; }
-        .infb-feat-label {
-          display:flex; align-items:center; gap:9px; font-weight:800;
-          font-size:.76rem; letter-spacing:2.5px; text-transform:uppercase; margin-bottom:16px;
-        }
-        .infb-feat-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
-        @media(max-width:1100px){ .infb-feat-grid{grid-template-columns:1fr;} }
+        /* ── FACILITY BLOCK ── */
+        .inf-block { padding-top: 56px; }
+        .inf-block:first-child { padding-top: 44px; }
 
-        .infb-feat {
-          display:flex; align-items:flex-start; gap:12px;
-          background:#fff; border:1.5px solid #e8ecf8;
-          border-radius:14px; padding:14px;
-          transition:all .22s; position:relative; overflow:hidden;
+        .inf-hero {
+          position: relative; border-radius: 22px; overflow: hidden;
+          height: 440px; box-shadow: 0 16px 48px rgba(0,0,0,0.18);
         }
-        .infb-feat::after {
-          content:''; position:absolute; left:0; top:0; bottom:0; width:3px;
-          background:var(--fc); transform:scaleY(0); transform-origin:bottom; transition:transform .25s; border-radius:14px 0 0 14px;
+        .inf-hero-img {
+          width: 100%; height: 100%; object-fit: cover; object-position: center 40%;
+          display: block; transition: transform 7s ease;
         }
-        .infb-feat:hover { border-color:var(--fb); box-shadow:0 5px 16px rgba(0,0,0,.07); transform:translateX(3px); }
-        .infb-feat:hover::after { transform:scaleY(1); }
-        .infb-ficon {
-          width:38px; height:38px; border-radius:10px; flex-shrink:0;
-          display:flex; align-items:center; justify-content:center; font-size:1.2rem;
+        .inf-hero:hover .inf-hero-img { transform: scale(1.04); }
+        .inf-hero-overlay { position: absolute; inset: 0; }
+        .inf-hero-content {
+          position: absolute; left: 44px; top: 50%; transform: translateY(-50%);
+          max-width: 520px; z-index: 2;
         }
-        .infb-ftitle { font-family:'Baloo 2',cursive; font-weight:800; font-size:.87rem; margin-bottom:3px; }
-        .infb-fdesc { font-size:.8rem; color:#6b7a99; line-height:1.55; }
+        .inf-hero-badge {
+          display: inline-flex; align-items: center; gap: 6px;
+          border: 1.5px solid; border-radius: 100px;
+          font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em;
+          text-transform: uppercase; padding: 5px 14px; margin-bottom: 14px;
+        }
+        .inf-hero-title {
+          font-family: 'Baloo 2', cursive; font-weight: 900;
+          font-size: clamp(1.7rem, 3vw, 2.6rem); color: #fff;
+          line-height: 1.1; margin-bottom: 12px;
+        }
+        .inf-hero-desc { color: rgba(255,255,255,0.72); font-size: 0.88rem; line-height: 1.65; margin-bottom: 24px; }
+        .inf-hero-stats { display: flex; gap: 28px; }
+        .inf-stat { text-align: center; }
+        .inf-stat-val { font-family: 'Baloo 2', cursive; font-weight: 900; font-size: 1.35rem; line-height: 1; }
+        .inf-stat-lbl { font-size: 0.68rem; font-weight: 700; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 3px; }
 
-        /* photo side */
-        .infb-photo-head {
-          display:flex; align-items:center; gap:8px; flex-wrap:wrap;
-          font-family:'Baloo 2',cursive; font-weight:800; font-size:.9rem;
-          color:#1a2e6e; margin-bottom:14px;
+        .inf-about {
+          display: flex; background: #fff; border-radius: 14px; overflow: hidden;
+          border: 1px solid rgba(35,71,197,0.08); box-shadow: 0 3px 12px rgba(35,71,197,0.05);
         }
-        .infb-photo-sub { font-family:'Nunito',sans-serif; font-size:.75rem; color:#a0aec0; font-style:italic; font-weight:600; }
+        .inf-about-bar { width: 5px; flex-shrink: 0; }
+        .inf-about-text { padding: 20px 24px; font-size: 0.91rem; color: #3a4665; line-height: 1.72; }
 
-        .infb-pgrid {
-          display:grid;
-          grid-template-columns:1.55fr 1fr;
-          grid-template-rows:190px 190px;
-          gap:10px;
+        .inf-sec-label {
+          display: flex; align-items: center; gap: 8px;
+          font-size: 0.75rem; font-weight: 800; color: #8892b0;
+          letter-spacing: 0.1em; text-transform: uppercase; margin-top: 4px;
         }
-        .infb-pg-big  { grid-row:span 2; }
-        .infb-pg-wide { grid-column:span 2; height:130px; }
-        @media(max-width:600px){
-          .infb-pgrid{ grid-template-columns:1fr 1fr; grid-template-rows:145px 145px; }
-          .infb-pg-big{ grid-row:span 1; }
-          .infb-pg-wide{ grid-column:span 2; height:105px; }
+        .inf-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+        .inf-gal-hint {
+          margin-left: auto; font-size: 0.72rem; color: #a0aec0;
+          font-weight: 600; letter-spacing: 0; text-transform: none; font-style: italic;
         }
 
-        /* ── PHOTO PLACEHOLDER ── */
-        .infph {
-          width:100%; height:100%;
-          border-radius:14px; overflow:hidden;
-          background:var(--pl); border:2px dashed var(--pb);
-          position:relative; transition:all .25s; cursor:default;
+        .inf-features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+        .inf-feat-card {
+          background: #fff; border-radius: 14px; padding: 20px 18px;
+          border: 1px solid rgba(35,71,197,0.08);
+          box-shadow: 0 2px 10px rgba(35,71,197,0.04);
+          border-top: 3px solid var(--fc);
+          transition: transform 0.2s, box-shadow 0.2s;
         }
-        .infph:hover {
-          border-style:solid; border-color:var(--pc);
-          box-shadow:0 6px 20px rgba(0,0,0,.07); transform:scale(1.015);
-        }
-        /* corner ticks */
-        .infph-c {
-          position:absolute; width:12px; height:12px;
-          border-color:var(--pc); border-style:solid; opacity:.5; pointer-events:none;
-        }
-        .infph-tl { top:7px; left:7px; border-width:2px 0 0 2px; }
-        .infph-tr { top:7px; right:7px; border-width:2px 2px 0 0; }
-        .infph-bl { bottom:7px; left:7px; border-width:0 0 2px 2px; }
-        .infph-br { bottom:7px; right:7px; border-width:0 2px 2px 0; }
+        .inf-feat-card:hover { transform: translateY(-3px); box-shadow: 0 6px 20px rgba(35,71,197,0.1); }
+        .inf-feat-icon  { font-size: 1.7rem; margin-bottom: 10px; }
+        .inf-feat-title { font-weight: 800; font-size: 0.88rem; color: #1a2e6e; margin-bottom: 5px; }
+        .inf-feat-desc  { font-size: 0.78rem; color: #6272a4; line-height: 1.55; }
 
-        .infph-body {
-          width:100%; height:100%; min-height:80px;
-          display:flex; flex-direction:column; align-items:center; justify-content:center;
-          gap:5px; padding:14px; text-align:center;
+        /* Gallery */
+        .inf-gal-grid {
+          display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px;
         }
-        .infph-icon { font-size:1.7rem; }
-        .infph-name { font-family:'Baloo 2',cursive; font-weight:800; font-size:.78rem; color:var(--pc); line-height:1.3; }
-        .infph-hint { font-size:.68rem; color:#a0aec0; line-height:1.35; }
-        .infph-badge { font-size:.62rem; font-weight:700; color:var(--pc); opacity:.55; letter-spacing:.5px; margin-top:2px; text-transform:uppercase; }
+        .inf-gal-item {
+          position: relative; border-radius: 14px; overflow: hidden; cursor: pointer;
+          aspect-ratio: 4/3; box-shadow: 0 3px 12px rgba(0,0,0,0.1);
+          transition: transform 0.22s, box-shadow 0.22s;
+        }
+        .inf-gal-item:hover { transform: translateY(-4px) scale(1.01); box-shadow: 0 10px 28px rgba(0,0,0,0.18); }
+        .inf-gal-img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.4s; }
+        .inf-gal-item:hover .inf-gal-img { transform: scale(1.06); }
+        .inf-gal-overlay {
+          position: absolute; inset: 0; display: flex;
+          flex-direction: column; justify-content: flex-end;
+          padding: 14px 16px; opacity: 0; transition: opacity 0.25s;
+        }
+        .inf-gal-item:hover .inf-gal-overlay { opacity: 1; }
+        .inf-gal-caption { color: #fff; font-size: 0.78rem; font-weight: 700; line-height: 1.4; }
+        .inf-gal-zoom {
+          position: absolute; top: 12px; right: 12px;
+          background: rgba(255,255,255,0.15); backdrop-filter: blur(4px);
+          border-radius: 50%; width: 32px; height: 32px;
+          display: flex; align-items: center; justify-content: center;
+          font-size: 0.9rem; border: 1px solid rgba(255,255,255,0.2);
+        }
 
-        /* ── BOTTOM CTA ── */
-        .inf-cta {
-          position:relative; z-index:1;
-          background:linear-gradient(135deg,#1a2e6e,#2347c5);
-          padding:72px 32px; text-align:center; overflow:hidden;
-        }
-        .inf-cta-d { position:absolute; border-radius:50%; background:rgba(255,255,255,.04); pointer-events:none; }
-        .inf-cta-d1 { width:480px; height:480px; top:-150px; right:-80px; }
-        .inf-cta-d2 { width:300px; height:300px; bottom:-80px; left:4%; }
-        .inf-cta-in { max-width:620px; margin:0 auto; position:relative; z-index:1; }
-        .inf-cta-badge {
-          display:inline-flex; align-items:center; gap:8px;
-          background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.2);
-          color:#fff; font-size:.77rem; font-weight:800; letter-spacing:2px;
-          text-transform:uppercase; padding:6px 18px; border-radius:100px; margin-bottom:22px;
-        }
-        .inf-cta-title {
-          font-family:'Baloo 2',cursive; font-weight:900; color:#fff;
-          font-size:clamp(1.6rem,3.5vw,2.4rem); line-height:1.12; margin-bottom:14px;
-        }
-        .inf-cta-title span { color:#ffc107; }
-        .inf-cta-text { color:rgba(255,255,255,.72); font-size:.97rem; line-height:1.75; margin-bottom:30px; }
-        .inf-cta-btns { display:flex; justify-content:center; gap:14px; flex-wrap:wrap; }
-        .inf-cta-ba {
-          font-family:'Baloo 2',cursive; font-weight:800; font-size:.95rem;
-          color:#1a2e6e; background:linear-gradient(135deg,#ffc107,#ff9800);
-          padding:14px 30px; border-radius:100px; text-decoration:none;
-          box-shadow:0 5px 20px rgba(255,193,7,.38); transition:all .22s;
-        }
-        .inf-cta-ba:hover { transform:translateY(-3px); box-shadow:0 8px 26px rgba(255,193,7,.48); }
-        .inf-cta-bb {
-          font-family:'Baloo 2',cursive; font-weight:800; font-size:.95rem;
-          color:#fff; background:rgba(255,255,255,.1); border:1.5px solid rgba(255,255,255,.28);
-          padding:14px 30px; border-radius:100px; text-decoration:none; transition:all .22s;
-        }
-        .inf-cta-bb:hover { background:rgba(255,255,255,.18); transform:translateY(-2px); }
+        .inf-divider { height: 1px; background: rgba(35,71,197,0.08); margin: 12px 0 0; }
 
-        @media(max-width:520px){
-          .inf-hdr{padding:60px 20px 0;}
-          .inf-snav{padding:0 16px;}
-          .inf-cta{padding:52px 20px;}
+        /* Lightbox */
+        .inf-lb-overlay {
+          position: fixed; inset: 0; background: rgba(0,0,0,0.93);
+          z-index: 1000; display: flex; align-items: center; justify-content: center;
+          animation: lbFadeIn 0.2s ease;
+        }
+        @keyframes lbFadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .inf-lb-box {
+          position: relative; max-width: 90vw; max-height: 90vh;
+          display: flex; flex-direction: column; align-items: center;
+        }
+        .inf-lb-img { max-width: 90vw; max-height: 80vh; object-fit: contain; border-radius: 8px; box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
+        .inf-lb-close {
+          position: absolute; top: -44px; right: 0;
+          background: rgba(255,255,255,0.1); border: 1.5px solid rgba(255,255,255,0.2);
+          color: #fff; border-radius: 50%; width: 36px; height: 36px;
+          font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center;
+          transition: background 0.2s;
+        }
+        .inf-lb-close:hover { background: rgba(255,255,255,0.22); }
+        .inf-lb-prev, .inf-lb-next {
+          position: fixed; top: 50%; transform: translateY(-50%);
+          background: rgba(255,255,255,0.1); border: 1.5px solid rgba(255,255,255,0.2);
+          color: #fff; border-radius: 50%; width: 48px; height: 48px;
+          font-size: 1.8rem; cursor: pointer; display: flex;
+          align-items: center; justify-content: center; line-height: 1;
+          transition: background 0.2s;
+        }
+        .inf-lb-prev { left: 20px; } .inf-lb-next { right: 20px; }
+        .inf-lb-prev:hover, .inf-lb-next:hover { background: rgba(255,255,255,0.22); }
+        .inf-lb-caption { color: rgba(255,255,255,0.75); font-size: 0.85rem; margin-top: 12px; text-align: center; max-width: 600px; font-weight: 600; }
+        .inf-lb-counter { color: rgba(255,255,255,0.4); font-size: 0.75rem; margin-top: 6px; font-weight: 700; }
+
+        /* RESPONSIVE */
+        @media (max-width: 960px) {
+          .inf-features-grid { grid-template-columns: repeat(2, 1fr); }
+          .inf-hero { height: 340px; }
+          .inf-hero-content { left: 24px; max-width: 80%; }
+        }
+        @media (max-width: 640px) {
+          .inf-content { padding: 0 16px 60px; }
+          .inf-hdr-inner { padding: 0 16px; }
+          .inf-overview-cards { gap: 8px; padding: 0 14px 44px; }
+          .inf-ov-card { width: 130px; padding: 16px 10px 14px; }
+          .inf-ov-emoji { font-size: 1.6rem; }
+          .inf-hero { height: 260px; }
+          .inf-hero-stats { gap: 14px; }
+          .inf-features-grid { grid-template-columns: 1fr; }
+          .inf-gal-grid { grid-template-columns: repeat(2, 1fr); }
+          .inf-subnav-inner { justify-content: flex-start; }
+          .inf-subnav.stuck .inf-nav-btn { padding: 13px 12px; font-size: 0.76rem; }
+          .inf-lb-prev { left: 8px; } .inf-lb-next { right: 8px; }
         }
       `}</style>
 
-      <section className="inf-section" id="infrastructure">
+      <section className="inf-section" id="infrastructure" ref={sectionRef}>
 
-        {/* Header */}
-        <div className="inf-hdr" ref={headerRef}>
-          <div className={`inf-eyebrow fade-up ${headerInView ? "vis" : ""}`} style={{ "--d": "0s" }}>
-            <span className="inf-edot-pulse" /> NVB Campus · Infrastructure
-          </div>
-          <h2 className={`inf-htitle fade-up ${headerInView ? "vis" : ""}`} style={{ "--d": "0.1s" }}>
-            Built for Learning,<br /><span>Designed for Excellence</span>
-          </h2>
-          <p className={`inf-hsub fade-up ${headerInView ? "vis" : ""}`} style={{ "--d": "0.2s" }}>
-            Every corner of the NVB campus is thoughtfully designed to support
-            academic growth, physical development, creative expression, and the
-            safety of every child.
-          </p>
-
-          {/* Overview cards */}
-          <div className={`inf-ovcards fade-up ${headerInView ? "vis" : ""}`} style={{ "--d": "0.28s" }}>
-            {FACILITIES.map(f => (
-              <button
-                key={f.id}
-                className={`inf-ovcard ${activeNav === f.id ? "inf-active" : ""}`}
-                onClick={() => scrollTo(f.id)}
-                style={activeNav === f.id
-                  ? { background: f.colorLight, borderColor: f.colorBorder, boxShadow: `0 6px 22px ${f.color}22` }
-                  : {}}
-              >
-                <span className="inf-ovec">{f.emoji}</span>
-                <div className="inf-ovname" style={{ color: activeNav === f.id ? f.color : "#1a2e6e" }}>{f.label}</div>
-                <div className="inf-ovarr" style={{ color: f.color }}>{activeNav === f.id ? "▲ Viewing" : "↓ Jump to"}</div>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Sticky nav */}
-        <div className="inf-snav">
-          <div className="inf-srow">
-            {FACILITIES.map(f => (
-              <button
-                key={f.id}
-                className={`inf-sbtn ${activeNav === f.id ? "inf-active" : ""}`}
-                style={{ "--nc": f.color }}
-                onClick={() => scrollTo(f.id)}
-              >
-                <span>{f.emoji}</span>{f.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Facility blocks */}
-        {FACILITIES.map((f, i) => (
-          <FacilityBlock key={f.id} facility={f} index={i} inView={!!sectionViews[f.id]} />
-        ))}
-
-        {/* Bottom CTA */}
-        <div className="inf-cta">
-          <div className="inf-cta-d inf-cta-d1" /><div className="inf-cta-d inf-cta-d2" />
-          <div className="inf-cta-in">
-            <div className="inf-cta-badge">🏫 Visit Our Campus</div>
-            <h3 className="inf-cta-title">See It for Yourself —<br /><span>Schedule a Campus Tour</span></h3>
-            <p className="inf-cta-text">
-              Photos only tell half the story. Come visit NVB Public School and walk through our
-              classrooms, labs, library and sports ground in person. Our team will be delighted to show you around.
-            </p>
-            <div className="inf-cta-btns">
-              <a href="#contact" className="inf-cta-ba">📍 Book a Campus Visit</a>
-              <a href="#apply"   className="inf-cta-bb">🎓 Apply for Admission</a>
+        {/* ── Header ── */}
+        <div className="inf-header" ref={headerRef}>
+          <div className="inf-hdr-inner">
+            <div className={`inf-eyebrow fade-up ${headerInView ? "vis" : ""}`} style={{ "--d": "0s" }}>
+              <span className="inf-eyebrow-dot" /> Our Campus
             </div>
+            <h2 className={`inf-main-title fade-up ${headerInView ? "vis" : ""}`} style={{ "--d": "0.1s" }}>
+              Built for Learning,<br /><span>Designed for Excellence</span>
+            </h2>
+            <p className={`inf-main-sub fade-up ${headerInView ? "vis" : ""}`} style={{ "--d": "0.2s" }}>
+              Every corner of the NVB campus is thoughtfully designed to support
+              academic growth, physical development, creative expression and the safety of every child.
+            </p>
           </div>
+
+          {/* Overview cards — centred square cards, shape unchanged */}
+          <div className={`inf-overview-cards fade-up ${headerInView ? "vis" : ""}`} style={{ "--d": "0.3s" }}>
+            {FACILITIES.map(f => (
+              <button
+                key={f.id}
+                className={`inf-ov-card ${activeNav === f.id ? "active" : ""}`}
+                style={{
+                  "--cc": `linear-gradient(135deg, ${f.grad[0]}, ${f.grad[1]})`,
+                  "--cs": `${f.color}55`
+                }}
+                onClick={() => scrollTo(f.id)}
+              >
+                <div className="inf-ov-emoji">{f.emoji}</div>
+                <div className="inf-ov-label">{f.label}</div>
+                <div className="inf-ov-tag">{f.tagline}</div>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* ── Sticky subnav: invisible until scroll, morphs into thin bar ── */}
+        <div className={`inf-subnav ${navStuck ? "stuck" : ""}`}>
+          <div className="inf-subnav-inner">
+            {FACILITIES.map(f => (
+              <button
+                key={f.id}
+                className={`inf-nav-btn ${activeNav === f.id ? "active" : ""}`}
+                style={{ "--nb-color": f.color }}
+                onClick={() => scrollTo(f.id)}
+              >
+                <span>{f.emoji}</span> {f.label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className={`inf-subnav-spacer ${navStuck ? "visible" : ""}`} />
+
+        {/* ── Facility blocks ── */}
+        <div className="inf-content" ref={bodyRef}>
+          {FACILITIES.map((f, i) => (
+            <div key={f.id}>
+              <FacilityBlock facility={f} inView={bodyInView} />
+              {i < FACILITIES.length - 1 && <div className="inf-divider" />}
+            </div>
+          ))}
         </div>
 
       </section>
