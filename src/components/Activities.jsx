@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef } from "react";
+import { useLocation } from "react-router-dom";   /* ← ADDED */
 
+/* Activity images from your /images/ folder */
 import afHero from "./images/af_hero.jpg";
 import afG1   from "./images/af_g1.jpg";
 import afG2   from "./images/af_g2.jpg";
@@ -9,7 +11,6 @@ import afG5   from "./images/af_g5.jpg";
 import afG6   from "./images/af_g6.jpg";
 import afG7   from "./images/af_g7.jpg";
 import afG8   from "./images/af_g8.jpg";
-import afG9   from "./images/af_g9.png";
 import spHero from "./images/sp_hero.jpg";
 import spG1   from "./images/sp_g1.jpg";
 import spG2   from "./images/sp_g2.jpg";
@@ -23,435 +24,399 @@ import coG2   from "./images/co_g2.jpg";
 import coG3   from "./images/co_g3.jpg";
 import coG4   from "./images/co_g4.jpg";
 
+/* ─────────────────────────────────────────
+   DATA
+───────────────────────────────────────── */
 const ACTIVITIES = [
   {
-    id:"annual", label:"Annual Function", emoji:"🎭", tagline:"A Night to Remember",
-    color:"#ff7043", grad:["#ff7043","#e53935"], darkBg:"#2a0d05",
-    hero:afHero, heroAlt:"Annual Function dance performance at NVB",
-    desc:"Our Grand Annual Function is the most awaited celebration of the year — a spectacular showcase of talent, hard work and creativity where every student takes centre stage.",
-    longDesc:"From classical dances and drama to musical recitals and award ceremonies, the Annual Function brings together students, parents, faculty and the entire NVB community for an unforgettable evening. Every class participates, every achievement is recognised, and every child shines.",
-    stats:[{v:"500+",l:"Audience"},{v:"200+",l:"Performers"},{v:"All",l:"Classes"},{v:"25+",l:"Years"}],
-    highlights:[
-      {icon:"🎬",label:"Drama & Theatre",     desc:"Original stage plays and skits performed by students across all classes."},
-      {icon:"💃",label:"Dance Performances",  desc:"Classical, folk and fusion dance routines choreographed with dedication."},
-      {icon:"🎵",label:"Music & Singing",      desc:"Vocal performances, instrumental recitals and group choir presentations."},
-      {icon:"🏅",label:"Award Ceremony",       desc:"Academic toppers, sports champions and special achievers honoured on stage."},
-      {icon:"👨‍👩‍👧",label:"Parent Participation",desc:"Parents invited as guests to witness their child's achievements."},
-      {icon:"🎤",label:"Chief Guest Address",  desc:"Distinguished guest speakers grace the occasion every year."},
+    id: "annual",
+    label: "Annual Function",
+    emoji: "🎭",
+    color: "#ff7043",
+    colorLight: "#fff3f0",
+    gradFrom: "#e53935",
+    gradTo: "#ff7043",
+    hero: afHero,
+    photos: [afG1, afG2, afG3, afG4, afG5, afG6, afG7, afG8],
+    tagline: "A Night to Remember",
+    desc: "Our Grand Annual Function is the most awaited celebration — a spectacular showcase of talent, hard work, and creativity where every student takes centre stage.",
+    highlights: [
+      { icon: "🎬", label: "Drama & Theatre",     desc: "Original stage plays and skits performed by students across all classes." },
+      { icon: "💃", label: "Dance Performances",  desc: "Classical, folk and fusion dance routines choreographed with dedication." },
+      { icon: "🎵", label: "Music & Singing",      desc: "Vocal performances, instrumental recitals and group choir presentations." },
+      { icon: "🏅", label: "Award Ceremony",       desc: "Academic toppers, sports champions and achievers are honoured on stage." },
+      { icon: "👨‍👩‍👧", label: "Parent Participation", desc: "Parents are invited as honoured guests to witness their child's talent." },
+      { icon: "🎤", label: "Chief Guest Address",  desc: "Distinguished speakers and dignitaries grace the occasion every year." },
     ],
-    gallery:[
-      {img:afG1,caption:"Pre-Primary students performing a group dance"},
-      {img:afG2,caption:"NCC cadets pyramid display — Silver Jubilee function"},
-      {img:afG3,caption:"Haryanvi folk dance performance"},
-      {img:afG4,caption:"Senior students group stage performance"},
-      {img:afG5,caption:"Colourful folk dance by middle school students"},
-      {img:afG6,caption:"Award ceremony — topper felicitated by guests"},
-      {img:afG7,caption:"Pink-themed dance performance by junior students"},
-      {img:afG8,caption:"Chief guests welcomed at the Annual Function"},
-      {img:afG9,caption:"Prize distribution — outstanding achievers honoured"},
-    ],
+    stats: [{ v: "500+", l: "Audience" }, { v: "200+", l: "Performers" }, { v: "1 Day", l: "Grand Event" }, { v: "All", l: "Classes" }],
+    quote: "Every child deserves a moment to shine — Annual Function is that moment.",
   },
   {
-    id:"sports", label:"Sports Day", emoji:"🏅", tagline:"Sweat, Spirit & Victory",
-    color:"#1565c0", grad:["#1565c0","#0d47a1"], darkBg:"#040d20",
-    hero:spHero, heroAlt:"Sports Day aerial view at NVB ground",
-    desc:"Annual Sports Day at NVB is a full day of athletic excellence — celebrating physical fitness, sportsmanship, team spirit and the thrill of healthy competition.",
-    longDesc:"From the disciplined march-past to exciting relay races and field events, Sports Day reflects our belief that a healthy body nurtures a healthy mind. Inter-house competition adds excitement while building team identity and school pride.",
-    stats:[{v:"4",l:"Houses"},{v:"15+",l:"Events"},{v:"300+",l:"Athletes"},{v:"1 Day",l:"Grand Event"}],
-    highlights:[
-      {icon:"🏃",label:"Track Events",       desc:"100m, 200m, 400m sprints and relay races for all age groups."},
-      {icon:"⚽",label:"Field & Team Sports", desc:"Football, volleyball, kabaddi and cricket matches between houses."},
-      {icon:"🎽",label:"March Past",          desc:"A disciplined and spirited march past by all students opens the event."},
-      {icon:"🥊",label:"Athletics Events",    desc:"Long jump, high jump, shot put and other field events for seniors."},
-      {icon:"🏡",label:"Inter-House Contest", desc:"Four school houses compete for the coveted Sports Day trophy."},
-      {icon:"🥇",label:"Medal Ceremony",      desc:"Medals, trophies and certificates awarded to winners and runners-up."},
+    id: "sports",
+    label: "Sports Day",
+    emoji: "🏅",
+    color: "#1565c0",
+    colorLight: "#e8f0fe",
+    gradFrom: "#0d47a1",
+    gradTo: "#1565c0",
+    hero: spHero,
+    photos: [spG1, spG2],
+    tagline: "Sweat, Spirit & Victory",
+    desc: "Annual Sports Day at NVB is a full day of athletic excellence — celebrating physical fitness, sportsmanship, team spirit, and the thrill of healthy competition.",
+    highlights: [
+      { icon: "🏃", label: "Track & Field",     desc: "100m, 200m, relay races and long jump events for all age groups." },
+      { icon: "🏐", label: "Team Sports",        desc: "Volleyball, kho-kho and kabaddi matches played between house teams." },
+      { icon: "🥇", label: "March Past",         desc: "Disciplined parade by all houses with colourful uniforms and flags." },
+      { icon: "🎽", label: "House Competition",  desc: "Four houses compete for the championship trophy across all events." },
+      { icon: "🏆", label: "Prize Distribution", desc: "Winners and runners-up receive medals and certificates of excellence." },
+      { icon: "👨‍👩‍👧", label: "Parent Support",     desc: "Parents cheer from the stands, making the day even more memorable." },
     ],
-    gallery:[
-      {img:spHero,caption:"Aerial view of Sports Day parade and march-past"},
-      {img:spG1,  caption:"NVB sports ground — pride of the school"},
-      {img:spG2,  caption:"Athletes lined up for track events"},
-    ],
+    stats: [{ v: "300+", l: "Athletes" }, { v: "4", l: "Houses" }, { v: "15+", l: "Events" }, { v: "1 Day", l: "Full Event" }],
+    quote: "Sports teach what no classroom can — resilience, team spirit, and grace in victory and defeat.",
   },
   {
-    id:"cultural", label:"Cultural Events", emoji:"🎨", tagline:"Celebrate Every Culture",
-    color:"#7b1fa2", grad:["#7b1fa2","#4a148c"], darkBg:"#120820",
-    hero:cuHero, heroAlt:"Cultural dance performance at NVB",
-    desc:"Cultural events at NVB are vibrant celebrations of our rich heritage, diverse traditions and shared national identity — fostering pride, unity and artistic expression.",
-    longDesc:"From the patriotic grandeur of Republic Day and Independence Day to the colourful joy of Diwali, Holi and Basant Panchami — every festival is an opportunity for students to connect with their roots, express creatively and celebrate together.",
-    stats:[{v:"10+",l:"Festivals"},{v:"Year",l:"Round Events"},{v:"All",l:"Classes"},{v:"∞",l:"Creativity"}],
-    highlights:[
-      {icon:"🇮🇳",label:"National Day Celebrations",desc:"Flag hoisting and patriotic performances on Republic and Independence Day."},
-      {icon:"🪔",label:"Diwali Celebrations",        desc:"Rangoli competitions, lamp lighting and cultural performances."},
-      {icon:"🎨",label:"Art Exhibitions",             desc:"Student artwork displayed across painting, craft and collage."},
-      {icon:"🌺",label:"Seasonal Festivals",          desc:"Basant Panchami, Holi, Rakhi celebrated with colour and music."},
-      {icon:"🎤",label:"Inter-Class Competitions",   desc:"Elocution, poetry, fancy dress and debate during cultural week."},
-      {icon:"🥁",label:"Folk Music & Dance",          desc:"Traditional Haryanvi and other folk art forms showcased by students."},
+    id: "cultural",
+    label: "Cultural Events",
+    emoji: "🎨",
+    color: "#e91e63",
+    colorLight: "#fce4ec",
+    gradFrom: "#880e4f",
+    gradTo: "#e91e63",
+    hero: cuHero,
+    photos: [cuG1, cuG2, cuG3],
+    tagline: "Celebrating Art, Music & Heritage",
+    desc: "NVB celebrates its rich cultural heritage through vibrant events throughout the year — fostering creativity, artistic expression, and a deep appreciation for diverse traditions.",
+    highlights: [
+      { icon: "🎨", label: "Art & Craft",         desc: "Painting, rangoli, and craft competitions displaying student creativity." },
+      { icon: "🎭", label: "Folk Performances",   desc: "Haryanvi folk dances, Bhangra, Giddha and regional cultural shows." },
+      { icon: "🎵", label: "Music Competitions",  desc: "Classical, semi-classical and light music competitions inter-house." },
+      { icon: "✍️", label: "Literary Events",     desc: "Essay writing, debate, elocution, quiz and creative writing competitions." },
+      { icon: "🪔", label: "Festival Celebrations",desc: "Diwali, Holi, Teej, Independence Day and special occasion programmes." },
+      { icon: "🌍", label: "Heritage Days",        desc: "Celebrating national and cultural heritage through themed events." },
     ],
-    gallery:[
-      {img:cuHero,caption:"Folk dance performance at Annual Function stage"},
-      {img:cuG1,  caption:"Haryanvi folk dance by senior girls"},
-      {img:cuG2,  caption:"Bhangra performance with vibrant costumes"},
-      {img:cuG3,  caption:"Cultural performance — Silver Jubilee celebration"},
-    ],
+    stats: [{ v: "12+", l: "Events/Year" }, { v: "All", l: "Classes" }, { v: "Heritage", l: "Focus" }, { v: "Creativity", l: "First" }],
+    quote: "Culture is the soul of education — at NVB, we celebrate it every day.",
   },
   {
-    id:"competitions", label:"Competitions", emoji:"🏆", tagline:"Compete. Excel. Grow.",
-    color:"#00695c", grad:["#00695c","#004d40"], darkBg:"#001a15",
-    hero:coHero, heroAlt:"Students at awareness programme NVB",
-    desc:"Competitions at NVB sharpen students' minds, build confidence and encourage them to push beyond their limits — both within school and on inter-school platforms.",
-    longDesc:"We believe competitions are not just about winning — they're about preparation, perseverance and growth. NVB students regularly participate in a wide range of academic, creative and sports competitions, bringing home laurels and invaluable life experiences.",
-    stats:[{v:"20+",l:"Competition Types"},{v:"All",l:"Age Groups"},{v:"State",l:"Level"},{v:"Year",l:"Round"}],
-    highlights:[
-      {icon:"🎙️",label:"Debate & Elocution",  desc:"Intra and inter-school debate competitions developing oratory skills."},
-      {icon:"🔬",label:"Science Olympiad",     desc:"Students participate in NTSE, SOF and other national competitions."},
-      {icon:"🧮",label:"Quiz Competitions",    desc:"General knowledge, current affairs and subject-specific quiz bowls."},
-      {icon:"🖌️",label:"Drawing & Craft",      desc:"Art, painting and handcraft competitions for all age groups."},
-      {icon:"✍️",label:"Essay & Poem Writing", desc:"Written expression competitions developing language and creativity."},
-      {icon:"💻",label:"Tech & STEM Events",   desc:"Model-making, science fair and coding competitions for upper classes."},
+    id: "competitions",
+    label: "Competitions",
+    emoji: "🏆",
+    color: "#7b1fa2",
+    colorLight: "#f3e5f5",
+    gradFrom: "#4a148c",
+    gradTo: "#7b1fa2",
+    hero: coHero,
+    photos: [coG1, coG2, coG3, coG4],
+    tagline: "Beyond the Classroom",
+    desc: "NVB students participate in a wide range of intra-school and inter-school competitions — building confidence, critical thinking, and the spirit of healthy competition.",
+    highlights: [
+      { icon: "🔬", label: "Science Olympiad",    desc: "Students participate in national-level science competitions and quizzes." },
+      { icon: "📐", label: "Math Competitions",   desc: "Intra and inter-school math olympiads and problem-solving contests." },
+      { icon: "💬", label: "Debate & Elocution",  desc: "Public speaking, debate and extempore competitions at all levels." },
+      { icon: "🖥️", label: "Computer Contests",   desc: "Typing speed, programming and IT-based competitions for senior classes." },
+      { icon: "🏅", label: "Zonal Level Events",  desc: "Students represent NVB at zonal and district-level competitions." },
+      { icon: "📸", label: "Health Campaigns",    desc: "Eye health awareness programmes in collaboration with VisionSpring." },
     ],
-    gallery:[
-      {img:coHero,caption:"Eye health awareness programme — VisionSpring camp"},
-      {img:coG1,  caption:"Award ceremony — outstanding student felicitated"},
-      {img:coG2,  caption:"Health camp activity with school students"},
-      {img:coG3,  caption:"Medical camp and health check-up at NVB"},
-      {img:coG4,  caption:"Students in health awareness activities"},
-    ],
+    stats: [{ v: "20+", l: "Competitions" }, { v: "Zonal", l: "Level" }, { v: "Awards", l: "Won" }, { v: "All Ages", l: "Inclusive" }],
+    quote: "Competition builds character — every participant is a winner at NVB.",
   },
 ];
 
-function useInView(threshold=0.08){
-  const ref=useRef(null);
-  const [inView,setInView]=useState(false);
-  useEffect(()=>{
-    const el=ref.current; if(!el) return;
-    const obs=new IntersectionObserver(([e])=>{if(e.isIntersecting){setInView(true);obs.disconnect();}},{threshold});
-    obs.observe(el); return ()=>obs.disconnect();
-  },[]);
-  return [ref,inView];
+/* ─────────────────────────────────────────
+   HOOK
+───────────────────────────────────────── */
+function useInView(t = 0.08) {
+  const ref = useRef(null);
+  const [v, setV] = useState(false);
+  useEffect(() => {
+    const el = ref.current; if (!el) return;
+    const obs = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setV(true); obs.disconnect(); } }, { threshold: t });
+    obs.observe(el); return () => obs.disconnect();
+  }, []);
+  return [ref, v];
 }
 
-function Lightbox({images,startIdx,onClose}){
-  const [idx,setIdx]=useState(startIdx);
-  useEffect(()=>{
-    const h=e=>{
-      if(e.key==="Escape") onClose();
-      if(e.key==="ArrowRight") setIdx(i=>(i+1)%images.length);
-      if(e.key==="ArrowLeft")  setIdx(i=>(i-1+images.length)%images.length);
-    };
-    window.addEventListener("keydown",h);
-    document.body.style.overflow="hidden";
-    return()=>{window.removeEventListener("keydown",h);document.body.style.overflow="";};
-  },[images,onClose]);
-  const img=images[idx];
-  return(
-    <div className="lb-overlay" onClick={onClose}>
-      <div className="lb-box" onClick={e=>e.stopPropagation()}>
-        <button className="lb-close" onClick={onClose}>✕</button>
-        <button className="lb-prev" onClick={()=>setIdx(i=>(i-1+images.length)%images.length)}>‹</button>
-        <img src={img.img} alt={img.caption} className="lb-img"/>
-        <button className="lb-next" onClick={()=>setIdx(i=>(i+1)%images.length)}>›</button>
-        <div className="lb-caption">{img.caption}</div>
-        <div className="lb-counter">{idx+1} / {images.length}</div>
-      </div>
-    </div>
-  );
-}
-
-function Gallery({images,color,inView}){
-  const [lb,setLb]=useState(null);
-  return(
-    <>
-      {lb!==null&&<Lightbox images={images} startIdx={lb} onClose={()=>setLb(null)}/>}
-      <div className="gal-grid">
-        {images.map((img,i)=>(
-          <div key={i} className={`gal-item fade-up ${inView?"vis":""}`} style={{"--d":`${0.05*i}s`}} onClick={()=>setLb(i)}>
-            <img src={img.img} alt={img.caption} className="gal-img"/>
-            <div className="gal-overlay" style={{background:`linear-gradient(to top,${color}dd 0%,transparent 55%)`}}>
-              <span className="gal-caption">{img.caption}</span>
-              <span className="gal-zoom">🔍</span>
-            </div>
-          </div>
-        ))}
-      </div>
-    </>
-  );
-}
-
-function ActivityBlock({activity:a,inView}){
-  return(
-    <div className="act-block" id={`act-${a.id}`}>
-      <div className={`act-hero fade-up ${inView?"vis":""}`} style={{"--d":"0s"}}>
-        <img src={a.hero} alt={a.heroAlt} className="act-hero-img"/>
-        <div className="act-hero-overlay" style={{background:`linear-gradient(120deg,${a.darkBg}ee 0%,${a.darkBg}99 50%,${a.darkBg}44 100%)`}}/>
-        <div className="act-hero-content">
-          <div className="act-hero-badge" style={{background:`${a.color}30`,borderColor:`${a.color}60`,color:a.color}}>{a.emoji} {a.label}</div>
-          <h2 className="act-hero-title">{a.tagline}</h2>
-          <p className="act-hero-desc">{a.desc}</p>
-          <div className="act-hero-stats">
-            {a.stats.map(s=>(
-              <div key={s.l} className="act-stat">
-                <div className="act-stat-val" style={{color:a.color}}>{s.v}</div>
-                <div className="act-stat-lbl">{s.l}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      <div className={`act-about fade-up ${inView?"vis":""}`} style={{"--d":"0.1s"}}>
-        <div className="act-about-bar" style={{background:`linear-gradient(135deg,${a.grad[0]},${a.grad[1]})`}}/>
-        <p className="act-about-text">{a.longDesc}</p>
-      </div>
-
-      <div className={`act-section-label fade-up ${inView?"vis":""}`} style={{"--d":"0.14s"}}>
-        <span className="act-hl-dot" style={{background:a.color}}/> Key Highlights
-      </div>
-      <div className="act-highlights-grid">
-        {a.highlights.map((h,i)=>(
-          <div key={h.label} className={`act-hl-card fade-up ${inView?"vis":""}`} style={{"--d":`${0.18+i*0.06}s`,"--hc":a.color}}>
-            <div className="act-hl-icon">{h.icon}</div>
-            <div className="act-hl-title">{h.label}</div>
-            <div className="act-hl-desc">{h.desc}</div>
-          </div>
-        ))}
-      </div>
-
-      <div className={`act-section-label fade-up ${inView?"vis":""}`} style={{"--d":"0.35s"}}>
-        <span className="act-hl-dot" style={{background:a.color}}/> Photo Gallery
-        <span className="act-gal-hint">Click any photo to preview in full</span>
-      </div>
-      <Gallery images={a.gallery} color={a.color} inView={inView}/>
-    </div>
-  );
-}
-
-export default function Activities(){
-  const [activeNav,setActiveNav]=useState("annual");
-  const [navStuck,setNavStuck]=useState(false);
-  const [headerRef,headerInView]=useInView(0.1);
-  const [bodyRef,bodyInView]=useInView(0.03);
-  const sectionRef=useRef(null);
-
-  useEffect(()=>{
-    const h=()=>{
-      const sec=sectionRef.current; if(!sec) return;
-      const {top,bottom}=sec.getBoundingClientRect();
-      setNavStuck(top<=104&&bottom>164);
-    };
-    window.addEventListener("scroll",h,{passive:true});
-    return()=>window.removeEventListener("scroll",h);
-  },[]);
-
-  useEffect(()=>{
-    const obs=new IntersectionObserver(
-      entries=>entries.forEach(e=>{if(e.isIntersecting) setActiveNav(e.target.dataset.actId);}),
-      {rootMargin:"-30% 0px -60% 0px"}
-    );
-    ACTIVITIES.forEach(a=>{
-      const el=document.getElementById(`act-${a.id}`);
-      if(el){el.dataset.actId=a.id; obs.observe(el);}
-    });
-    return()=>obs.disconnect();
-  },[]);
-
-  const scrollTo=id=>{
-    const el=document.getElementById(`act-${id}`); if(!el) return;
-    const offset=navStuck?166:112;
-    window.scrollTo({top:el.getBoundingClientRect().top+window.scrollY-offset,behavior:"smooth"});
-    setActiveNav(id);
-  };
-
-  return(
-    <>
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800;900&family=Nunito:wght@400;500;600;700;800&display=swap');
-        :root{--main-nav:104px;}
-
-        .act-section{background:#f7f9ff;font-family:'Nunito',sans-serif;}
-
-        /* HEADER */
-        .act-header{background:linear-gradient(135deg,#0b163a 0%,#1a2e6e 100%);padding:72px 0 0;text-align:center;position:relative;overflow:hidden;}
-        .act-header::before{content:'';position:absolute;inset:0;background-image:radial-gradient(rgba(56,182,255,0.07) 1.5px,transparent 1.5px);background-size:28px 28px;}
-        .act-hdr-inner{position:relative;z-index:1;max-width:700px;margin:0 auto;padding:0 32px;}
-        .act-eyebrow{display:inline-flex;align-items:center;gap:8px;background:rgba(56,182,255,0.12);border:1px solid rgba(56,182,255,0.25);color:#38b6ff;font-size:0.72rem;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;padding:6px 18px;border-radius:100px;margin-bottom:16px;}
-        .act-eyebrow-dot{width:6px;height:6px;border-radius:50%;background:#38b6ff;}
-        .act-main-title{font-family:'Baloo 2',cursive;font-weight:900;font-size:clamp(2rem,4vw,3rem);color:#fff;line-height:1.12;margin-bottom:14px;}
-        .act-main-title span{color:#ff7043;}
-        .act-main-sub{color:rgba(255,255,255,0.6);font-size:0.97rem;line-height:1.7;margin-bottom:44px;}
-
-        /* Overview cards — centred, original square shape preserved */
-        .act-overview-cards{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;padding:0 32px 52px;position:relative;z-index:1;}
-        .act-ov-card{width:210px;background:rgba(255,255,255,0.07);border:2px solid rgba(255,255,255,0.1);border-radius:18px;padding:22px 16px 18px;cursor:pointer;text-align:center;transition:all 0.25s;backdrop-filter:blur(4px);}
-        .act-ov-card:hover{transform:translateY(-4px);background:rgba(255,255,255,0.12);border-color:rgba(255,255,255,0.2);}
-        .act-ov-card.active{background:var(--cc);border-color:transparent;transform:translateY(-6px);box-shadow:0 12px 36px var(--cs);}
-        .act-ov-emoji{font-size:2.2rem;margin-bottom:8px;}
-        .act-ov-label{font-family:'Baloo 2',cursive;font-weight:800;font-size:0.88rem;color:#fff;line-height:1.2;margin-bottom:4px;}
-        .act-ov-tagline{font-size:0.7rem;font-weight:600;color:rgba(255,255,255,0.6);font-style:italic;}
-
-        /* STICKY SUBNAV — transparent placeholder when not stuck */
-        .act-subnav{background:transparent;z-index:90;transition:background 0.3s,box-shadow 0.3s;}
-        .act-subnav.stuck{position:fixed;top:var(--main-nav);left:0;right:0;background:#fff;box-shadow:0 4px 20px rgba(35,71,197,0.12);border-bottom:2px solid rgba(35,71,197,0.1);}
-        .act-subnav-inner{max-width:1180px;margin:0 auto;padding:0 32px;display:flex;align-items:center;justify-content:center;gap:0;overflow-x:auto;scrollbar-width:none;}
-        .act-subnav-inner::-webkit-scrollbar{display:none;}
-
-        /* Buttons: invisible when not stuck, become full tab when stuck */
-        .act-nav-btn{display:flex;align-items:center;gap:7px;padding:0;height:0;overflow:hidden;opacity:0;font-size:0;border:none;background:none;cursor:pointer;transition:all 0.28s;white-space:nowrap;color:#6272a4;font-family:'Nunito',sans-serif;font-weight:700;border-bottom:3px solid transparent;margin-bottom:-2px;}
-        .act-subnav.stuck .act-nav-btn{padding:15px 22px;height:auto;opacity:1;font-size:0.84rem;overflow:visible;}
-        .act-subnav.stuck .act-nav-btn:hover{color:#1a2e6e;}
-        .act-subnav.stuck .act-nav-btn.active{color:var(--nb-color,#ff7043);border-bottom-color:var(--nb-color,#ff7043);}
-        .act-subnav-spacer{height:52px;display:none;}
-        .act-subnav-spacer.visible{display:block;}
-
-        /* CONTENT */
-        .act-content{max-width:1180px;margin:0 auto;padding:0 32px 80px;}
-        .fade-up{opacity:0;transform:translateY(22px);transition:opacity 0.6s ease var(--d,0s),transform 0.6s ease var(--d,0s);}
-        .fade-up.vis{opacity:1;transform:translateY(0);}
-
-        /* BLOCK */
-        .act-block{padding-top:56px;}
-        .act-block:first-child{padding-top:44px;}
-
-        /* Hero */
-        .act-hero{position:relative;border-radius:22px;overflow:hidden;height:440px;box-shadow:0 16px 48px rgba(0,0,0,0.18);}
-        .act-hero-img{width:100%;height:100%;object-fit:cover;object-position:center 35%;transition:transform 7s ease;display:block;}
-        .act-hero:hover .act-hero-img{transform:scale(1.04);}
-        .act-hero-overlay{position:absolute;inset:0;}
-        .act-hero-content{position:absolute;left:44px;top:50%;transform:translateY(-50%);max-width:500px;z-index:2;}
-        .act-hero-badge{display:inline-flex;align-items:center;gap:6px;border:1.5px solid;border-radius:100px;font-size:0.72rem;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;padding:5px 14px;margin-bottom:14px;}
-        .act-hero-title{font-family:'Baloo 2',cursive;font-weight:900;font-size:clamp(1.8rem,3vw,2.8rem);color:#fff;line-height:1.1;margin-bottom:12px;}
-        .act-hero-desc{color:rgba(255,255,255,0.72);font-size:0.9rem;line-height:1.65;margin-bottom:24px;}
-        .act-hero-stats{display:flex;gap:24px;}
-        .act-stat{text-align:center;}
-        .act-stat-val{font-family:'Baloo 2',cursive;font-weight:900;font-size:1.4rem;line-height:1;}
-        .act-stat-lbl{font-size:0.7rem;font-weight:700;color:rgba(255,255,255,0.55);text-transform:uppercase;letter-spacing:0.06em;margin-top:3px;}
-
-        /* About */
-        .act-about{display:flex;background:#fff;border-radius:14px;overflow:hidden;border:1px solid rgba(35,71,197,0.08);box-shadow:0 3px 12px rgba(35,71,197,0.05);}
-        .act-about-bar{width:5px;flex-shrink:0;}
-        .act-about-text{padding:20px 24px;font-size:0.91rem;color:#3a4665;line-height:1.72;}
-
-        /* Labels */
-        .act-section-label{display:flex;align-items:center;gap:8px;font-size:0.75rem;font-weight:800;color:#8892b0;letter-spacing:0.1em;text-transform:uppercase;margin-top:4px;}
-        .act-hl-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
-        .act-gal-hint{margin-left:auto;font-size:0.72rem;color:#a0aec0;font-weight:600;letter-spacing:0;text-transform:none;font-style:italic;}
-
-        /* Highlights */
-        .act-highlights-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
-        .act-hl-card{background:#fff;border-radius:14px;padding:20px 18px;border:1px solid rgba(35,71,197,0.08);box-shadow:0 2px 10px rgba(35,71,197,0.04);border-top:3px solid var(--hc);transition:transform 0.2s,box-shadow 0.2s;}
-        .act-hl-card:hover{transform:translateY(-3px);box-shadow:0 6px 20px rgba(35,71,197,0.1);}
-        .act-hl-icon{font-size:1.7rem;margin-bottom:10px;}
-        .act-hl-title{font-weight:800;font-size:0.88rem;color:#1a2e6e;margin-bottom:5px;}
-        .act-hl-desc{font-size:0.78rem;color:#6272a4;line-height:1.55;}
-
-        /* Gallery */
-        .gal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;}
-        .gal-item{position:relative;border-radius:14px;overflow:hidden;cursor:pointer;aspect-ratio:4/3;box-shadow:0 3px 12px rgba(0,0,0,0.1);transition:transform 0.22s,box-shadow 0.22s;}
-        .gal-item:hover{transform:translateY(-4px) scale(1.01);box-shadow:0 10px 28px rgba(0,0,0,0.18);}
-        .gal-img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 0.4s;}
-        .gal-item:hover .gal-img{transform:scale(1.06);}
-        .gal-overlay{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:14px 16px;opacity:0;transition:opacity 0.25s;}
-        .gal-item:hover .gal-overlay{opacity:1;}
-        .gal-caption{color:#fff;font-size:0.78rem;font-weight:700;line-height:1.4;}
-        .gal-zoom{position:absolute;top:12px;right:12px;background:rgba(255,255,255,0.15);backdrop-filter:blur(4px);border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:0.9rem;border:1px solid rgba(255,255,255,0.2);}
-
-        .act-divider{height:1px;background:rgba(35,71,197,0.08);margin:12px 0 0;}
-
-        /* LIGHTBOX */
-        .lb-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:1000;display:flex;align-items:center;justify-content:center;animation:lbIn 0.2s ease;}
-        @keyframes lbIn{from{opacity:0}to{opacity:1}}
-        .lb-box{position:relative;max-width:90vw;max-height:90vh;display:flex;flex-direction:column;align-items:center;}
-        .lb-img{max-width:90vw;max-height:80vh;object-fit:contain;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,0.5);}
-        .lb-close{position:absolute;top:-44px;right:0;background:rgba(255,255,255,0.1);border:1.5px solid rgba(255,255,255,0.2);color:#fff;border-radius:50%;width:36px;height:36px;font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background 0.2s;}
-        .lb-close:hover{background:rgba(255,255,255,0.22);}
-        .lb-prev,.lb-next{position:fixed;top:50%;transform:translateY(-50%);background:rgba(255,255,255,0.1);border:1.5px solid rgba(255,255,255,0.2);color:#fff;border-radius:50%;width:48px;height:48px;font-size:1.8rem;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;transition:background 0.2s;}
-        .lb-prev{left:20px;}.lb-next{right:20px;}
-        .lb-prev:hover,.lb-next:hover{background:rgba(255,255,255,0.22);}
-        .lb-caption{color:rgba(255,255,255,0.75);font-size:0.85rem;margin-top:12px;text-align:center;max-width:600px;font-weight:600;}
-        .lb-counter{color:rgba(255,255,255,0.4);font-size:0.75rem;margin-top:6px;font-weight:700;}
-
-        /* RESPONSIVE */
-        @media(max-width:960px){
-          .act-highlights-grid{grid-template-columns:repeat(2,1fr);}
-          .act-hero{height:340px;}
-          .act-hero-content{left:24px;max-width:85%;}
-        }
-        @media(max-width:640px){
-          .act-content{padding:0 16px 60px;}
-          .act-hdr-inner{padding:0 16px;}
-          .act-overview-cards{gap:8px;padding:0 16px 44px;}
-          .act-ov-card{width:155px;padding:16px 10px 14px;}
-          .act-hero{height:260px;}
-          .act-hero-stats{gap:14px;}
-          .act-highlights-grid{grid-template-columns:1fr;}
-          .gal-grid{grid-template-columns:repeat(2,1fr);}
-          .act-subnav-inner{justify-content:flex-start;}
-          .act-subnav.stuck .act-nav-btn{padding:13px 14px;font-size:0.76rem;}
-          .lb-prev{left:8px;}.lb-next{right:8px;}
-        }
-      `}</style>
-
-      <section className="act-section" id="activities" ref={sectionRef}>
+/* ─────────────────────────────────────────
+   ACTIVITY BLOCK
+───────────────────────────────────────── */
+function ActivityBlock({ act, isEven }) {
+  const [blockRef, inView] = useInView(0.06);
+  return (
+    <div id={act.id} ref={blockRef} style={{ padding: "72px 0", borderBottom: "1px solid rgba(0,0,0,0.05)", background: isEven ? "#fff" : "#f8faff" }}>
+      <div style={{ maxWidth: 1140, margin: "0 auto", padding: "0 32px" }}>
 
         {/* Header */}
-        <div className="act-header" ref={headerRef}>
-          <div className="act-hdr-inner">
-            <div className={`act-eyebrow fade-up ${headerInView?"vis":""}`} style={{"--d":"0s"}}>
-              <span className="act-eyebrow-dot"/> School Life at NVB
+        <div className={`act-block-header fade-up ${inView ? "vis" : ""}`} style={{ "--d": "0s" }}>
+          <div className="act-emoji-box" style={{ background: act.colorLight }}>{act.emoji}</div>
+          <div>
+            <div className="act-eyebrow" style={{ color: act.color }}>
+              <span className="act-eyebrow-dot" style={{ background: act.color }} />
+              NVB Activities
             </div>
-            <h2 className={`act-main-title fade-up ${headerInView?"vis":""}`} style={{"--d":"0.1s"}}>
-              Beyond the Classroom —<br/><span>Life at NVB is Vibrant</span>
-            </h2>
-            <p className={`act-main-sub fade-up ${headerInView?"vis":""}`} style={{"--d":"0.2s"}}>
-              From grand annual celebrations to inter-school competitions, cultural
-              festivals and sports championships — NVB students live, learn and grow through every experience.
-            </p>
-          </div>
-
-          {/* Centered overview cards — original square shape */}
-          <div className={`act-overview-cards fade-up ${headerInView?"vis":""}`} style={{"--d":"0.3s"}}>
-            {ACTIVITIES.map(a=>(
-              <button
-                key={a.id}
-                className={`act-ov-card ${activeNav===a.id?"active":""}`}
-                style={{"--cc":`linear-gradient(135deg,${a.grad[0]},${a.grad[1]})`,"--cs":`${a.color}55`}}
-                onClick={()=>scrollTo(a.id)}
-              >
-                <div className="act-ov-emoji">{a.emoji}</div>
-                <div className="act-ov-label">{a.label}</div>
-                <div className="act-ov-tagline">{a.tagline}</div>
-              </button>
-            ))}
+            <h2 className="act-block-title">{act.label}</h2>
+            <div className="act-tagline" style={{ color: act.color }}>{act.tagline}</div>
           </div>
         </div>
 
-        {/* Sticky subnav: invisible until scroll, morphs into thin bar */}
-        <div className={`act-subnav ${navStuck?"stuck":""}`}>
-          <div className="act-subnav-inner">
-            {ACTIVITIES.map(a=>(
-              <button
-                key={a.id}
-                className={`act-nav-btn ${activeNav===a.id?"active":""}`}
-                style={{"--nb-color":a.color}}
-                onClick={()=>scrollTo(a.id)}
-              >
-                <span>{a.emoji}</span> {a.label}
-              </button>
-            ))}
-          </div>
-        </div>
-        <div className={`act-subnav-spacer ${navStuck?"visible":""}`}/>
-
-        {/* Content */}
-        <div className="act-content" ref={bodyRef}>
-          {ACTIVITIES.map((a,i)=>(
-            <div key={a.id}>
-              <ActivityBlock activity={a} inView={bodyInView}/>
-              {i<ACTIVITIES.length-1&&<div className="act-divider"/>}
+        {/* Stats row */}
+        <div className={`act-stats-row fade-up ${inView ? "vis" : ""}`} style={{ "--d": "0.06s" }}>
+          {act.stats.map(s => (
+            <div key={s.l} className="act-stat" style={{ borderColor: act.color + "30", background: act.colorLight }}>
+              <div className="act-stat-v" style={{ color: act.color }}>{s.v}</div>
+              <div className="act-stat-l">{s.l}</div>
             </div>
           ))}
         </div>
 
-      </section>
+        {/* Content: text + hero image */}
+        <div className={`act-content-grid ${!isEven ? "act-flip" : ""}`}>
+          <div className={`fade-up ${inView ? "vis" : ""}`} style={{ "--d": "0.1s" }}>
+            <p className="act-desc">{act.desc}</p>
+            <div className="act-highlights-grid">
+              {act.highlights.map((h, i) => (
+                <div key={h.label} className={`act-hl fade-up ${inView ? "vis" : ""}`} style={{ "--d": `${0.14 + i * 0.06}s`, "--hc": act.color, "--hl": act.colorLight }}>
+                  <div className="act-hl-icon" style={{ background: act.colorLight }}>{h.icon}</div>
+                  <div>
+                    <div className="act-hl-label" style={{ color: act.color }}>{h.label}</div>
+                    <p className="act-hl-desc">{h.desc}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <blockquote className="act-quote" style={{ borderColor: act.color + "40", background: act.colorLight }}>
+              <span className="act-quote-mark" style={{ color: act.color }}>"</span>
+              {act.quote}
+            </blockquote>
+          </div>
+
+          {/* Hero image + photo strip */}
+          <div className={`fade-up ${inView ? "vis" : ""}`} style={{ "--d": "0.12s" }}>
+            <div className="act-hero-img-wrap" style={{ borderColor: act.color + "30" }}>
+              <img src={act.hero} alt={act.label} className="act-hero-img" />
+              <div className="act-hero-grad" style={{ background: `linear-gradient(to top, ${act.gradFrom}88, transparent)` }} />
+              <div className="act-hero-pill" style={{ background: `linear-gradient(135deg,${act.gradFrom},${act.gradTo})` }}>
+                {act.emoji} {act.label}
+              </div>
+            </div>
+            {/* Photo strip */}
+            {act.photos.length > 0 && (
+              <div className="act-photo-strip">
+                {act.photos.slice(0, 4).map((ph, i) => (
+                  <div key={i} className="act-photo-thumb">
+                    <img src={ph} alt={`${act.label} ${i + 1}`} />
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────
+   MAIN COMPONENT — wired with useLocation
+───────────────────────────────────────── */
+export default function Activities() {
+  const location              = useLocation();   /* ← ADDED */
+  const [activeNav, setActiveNav] = useState("annual");
+  const [headerRef, headerInView] = useInView(0.1);
+
+  /* ← ADDED: scroll to section when navbar passes tab */
+  useEffect(() => {
+    const tab = location.state?.tab;
+    if (!tab) return;
+    setTimeout(() => {
+      const el = document.getElementById(tab);
+      if (el) {
+        const top = el.getBoundingClientRect().top + window.scrollY - 110;
+        window.scrollTo({ top, behavior: "smooth" });
+        setActiveNav(tab);
+      }
+    }, 180);
+  }, [location.state]);
+
+  const scrollTo = (id) => {
+    const el = document.getElementById(id);
+    if (el) {
+      const top = el.getBoundingClientRect().top + window.scrollY - 100;
+      window.scrollTo({ top, behavior: "smooth" });
+      setActiveNav(id);
+    }
+  };
+
+  /* track active nav on scroll */
+  useEffect(() => {
+    const obs = new IntersectionObserver(
+      entries => entries.forEach(e => { if (e.isIntersecting) setActiveNav(e.target.id); }),
+      { threshold: 0.35 }
+    );
+    ACTIVITIES.forEach(a => { const el = document.getElementById(a.id); if (el) obs.observe(el); });
+    return () => obs.disconnect();
+  }, []);
+
+  return (
+    <>
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800;900&family=Nunito:wght@400;600;700;800&display=swap');
+        .act-section { font-family:'Nunito',sans-serif; }
+
+        .fade-up { opacity:0; transform:translateY(20px); transition:opacity .55s ease var(--d,0s),transform .55s ease var(--d,0s); }
+        .fade-up.vis { opacity:1; transform:none; }
+
+        /* ── Page header ── */
+        .act-page-header {
+          background:linear-gradient(135deg,#1a2e6e,#2347c5);
+          padding:72px 32px 60px; text-align:center; color:#fff;
+          position:relative; overflow:hidden;
+        }
+        .act-page-header::before {
+          content:''; position:absolute; inset:0; pointer-events:none;
+          background-image:
+            linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),
+            linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);
+          background-size:50px 50px;
+        }
+        .act-page-eyebrow {
+          display:inline-flex; align-items:center; gap:8px;
+          background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.25);
+          color:#fff; font-size:.72rem; font-weight:800;
+          letter-spacing:.12em; text-transform:uppercase;
+          padding:6px 18px; border-radius:100px; margin-bottom:16px;
+        }
+        .act-page-title {
+          font-family:'Baloo 2',cursive; font-weight:900;
+          font-size:clamp(2rem,5vw,3.2rem); color:#fff; margin-bottom:10px;
+        }
+        .act-page-title span { color:#ffd54f; }
+        .act-page-sub { color:rgba(255,255,255,.7); font-size:.95rem; max-width:540px; margin:0 auto; line-height:1.7; }
+
+        /* ── Quick nav ── */
+        .act-quick-nav {
+          position:sticky; top:0; z-index:100;
+          background:rgba(255,255,255,.97); backdrop-filter:blur(12px);
+          border-bottom:1px solid #e8ecf4;
+          box-shadow:0 2px 16px rgba(26,46,110,.07);
+          padding:0 32px;
+        }
+        .act-nav-inner {
+          max-width:1140px; margin:0 auto;
+          display:flex; align-items:center; gap:0;
+          overflow-x:auto; scrollbar-width:none;
+        }
+        .act-nav-inner::-webkit-scrollbar { display:none; }
+        .act-nav-btn {
+          display:flex; align-items:center; gap:7px;
+          padding:15px 22px; font-family:'Baloo 2',cursive;
+          font-weight:700; font-size:.86rem; color:#6b7a99;
+          background:none; border:none; cursor:pointer;
+          border-bottom:3px solid transparent; transition:all .2s;
+          white-space:nowrap; flex-shrink:0;
+        }
+        .act-nav-btn:hover { color:#1a2e6e; }
+        .act-nav-btn.active { color:var(--nc); border-bottom-color:var(--nc); }
+
+        /* ── Block ── */
+        .act-block-header {
+          display:flex; align-items:flex-start; gap:16px; margin-bottom:18px;
+        }
+        .act-emoji-box {
+          font-size:2rem; width:56px; height:56px; border-radius:16px;
+          display:flex; align-items:center; justify-content:center; flex-shrink:0;
+        }
+        .act-eyebrow { display:flex; align-items:center; gap:6px; font-size:.7rem; font-weight:800; letter-spacing:.1em; text-transform:uppercase; margin-bottom:4px; }
+        .act-eyebrow-dot { width:5px; height:5px; border-radius:50%; flex-shrink:0; }
+        .act-block-title { font-family:'Baloo 2',cursive; font-weight:900; font-size:clamp(1.6rem,3vw,2.2rem); color:#1a2236; margin-bottom:4px; }
+        .act-tagline { font-size:.9rem; font-weight:700; }
+
+        .act-stats-row { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:28px; }
+        .act-stat { padding:10px 18px; border-radius:12px; border:1.5px solid; text-align:center; min-width:80px; }
+        .act-stat-v { font-family:'Baloo 2',cursive; font-weight:900; font-size:1.2rem; }
+        .act-stat-l { font-size:.68rem; font-weight:800; color:#6b7a99; text-transform:uppercase; letter-spacing:.06em; }
+
+        .act-content-grid { display:grid; grid-template-columns:1fr 1fr; gap:40px; align-items:start; }
+        .act-flip { direction:rtl; }
+        .act-flip > * { direction:ltr; }
+
+        .act-desc { font-size:.92rem; color:#4a5568; line-height:1.75; margin-bottom:20px; }
+        .act-highlights-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:20px; }
+        .act-hl {
+          display:flex; align-items:flex-start; gap:10px;
+          background:var(--hl); border-radius:12px; padding:12px 14px;
+          border:1px solid var(--hc,#2347c5)20;
+        }
+        .act-hl-icon { font-size:1.2rem; width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+        .act-hl-label { font-weight:800; font-size:.8rem; margin-bottom:2px; }
+        .act-hl-desc { font-size:.73rem; color:#6b7a99; line-height:1.5; }
+        .act-quote {
+          font-size:.88rem; font-style:italic; color:#4a5568; line-height:1.7;
+          padding:14px 18px 14px 22px; border-left:4px solid; border-radius:0 12px 12px 0;
+          margin:0;
+        }
+        .act-quote-mark { font-family:'Georgia',serif; font-size:2rem; font-style:normal; line-height:0.5; vertical-align:bottom; margin-right:4px; }
+
+        .act-hero-img-wrap { border-radius:20px; overflow:hidden; border:2px solid; position:relative; aspect-ratio:4/3; }
+        .act-hero-img { width:100%; height:100%; object-fit:cover; display:block; }
+        .act-hero-grad { position:absolute; inset:0; }
+        .act-hero-pill {
+          position:absolute; bottom:14px; left:14px;
+          color:#fff; font-family:'Baloo 2',cursive; font-weight:800; font-size:.8rem;
+          padding:6px 14px; border-radius:100px;
+          box-shadow:0 2px 10px rgba(0,0,0,.2);
+        }
+        .act-photo-strip { display:flex; gap:8px; margin-top:10px; }
+        .act-photo-thumb { flex:1; border-radius:10px; overflow:hidden; aspect-ratio:4/3; }
+        .act-photo-thumb img { width:100%; height:100%; object-fit:cover; display:block; transition:transform .4s; }
+        .act-photo-thumb:hover img { transform:scale(1.06); }
+
+        @media(max-width:820px) {
+          .act-content-grid { grid-template-columns:1fr; }
+          .act-flip { direction:ltr; }
+          .act-highlights-grid { grid-template-columns:1fr; }
+          .act-quick-nav { padding:0 16px; }
+        }
+        @media(max-width:500px) {
+          .act-photo-strip { display:none; }
+          .act-nav-btn { padding:12px 14px; font-size:.78rem; }
+        }
+      `}</style>
+
+      <div className="act-section">
+        {/* Page header */}
+        <div className="act-page-header" ref={headerRef}>
+          <div className={`act-page-eyebrow fade-up ${headerInView ? "vis" : ""}`} style={{ "--d": "0s" }}>
+            🎓 NVB Activities
+          </div>
+          <h1 className={`act-page-title fade-up ${headerInView ? "vis" : ""}`} style={{ "--d": "0.07s" }}>
+            Beyond Academics — <span>Life at NVB</span>
+          </h1>
+          <p className={`act-page-sub fade-up ${headerInView ? "vis" : ""}`} style={{ "--d": "0.14s" }}>
+            At NVB Public School, we believe in developing the whole child — through events, sports, culture, and competitions that shape confident, well-rounded individuals.
+          </p>
+        </div>
+
+        {/* Sticky quick nav */}
+        <nav className="act-quick-nav">
+          <div className="act-nav-inner">
+            {ACTIVITIES.map(a => (
+              <button
+                key={a.id}
+                className={`act-nav-btn ${activeNav === a.id ? "active" : ""}`}
+                style={{ "--nc": a.color }}
+                onClick={() => scrollTo(a.id)}
+              >
+                {a.emoji} {a.label}
+              </button>
+            ))}
+          </div>
+        </nav>
+
+        {/* Activity blocks */}
+        {ACTIVITIES.map((act, i) => (
+          <ActivityBlock key={act.id} act={act} isEven={i % 2 === 0} />
+        ))}
+      </div>
     </>
   );
 }

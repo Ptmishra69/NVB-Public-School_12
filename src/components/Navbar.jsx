@@ -1,659 +1,543 @@
 import { useState, useEffect, useRef } from "react";
-import schoolLogo from "./images/logo_nobg.png";
+import { useLocation, useNavigate } from "react-router-dom";
+import logoImg from "./images/logo_nobg.png";
 
-const NAV_LINKS = [
-  { id: "home",           label: "Home",          href: "#home" },
+/* ═══════════════════════════════════════════════════════════
+   NAV STRUCTURE
+   • path  → React Router route to navigate to
+   • tab   → passed via location.state so the target page
+             reads it and opens the correct section/panel
+═══════════════════════════════════════════════════════════ */
+const NAV = [
   {
-    id: "about",          label: "About Us",       href: "#about",
+    label: "Home",
+    path: "/",
+  },
+  {
+    label: "About Us",
+    path: "/about",
     dropdown: [
-      { label: "Vision & Mission",    href: "#vision-mission" },
-      { label: "Principal's Message", href: "#principals-message" },
-      { label: "School Overview",     href: "#school-overview" },
+      { label: "Vision & Mission",    path: "/about", tab: "vision"    },
+      { label: "Director's Message",  path: "/about", tab: "director"  },
+      { label: "Principal's Message", path: "/about", tab: "principal" },
+      { label: "School Overview",     path: "/about", tab: "overview"  },
     ],
   },
   {
-    id: "academics",      label: "Academics",      href: "#academics",
+    label: "Academics",
+    path: "/academics",
     dropdown: [
-      { label: "Curriculum Overview", href: "#curriculum" },
-      { label: "Classes Offered",     href: "#classes" },
-      { label: "Streams Offered",     href: "#streams" },
-      { label: "Academic Calendar",   href: "#calendar" },
+      { label: "Curriculum Overview", path: "/academics", tab: "curriculum" },
+      { label: "Classes Offered",     path: "/academics", tab: "classes"    },
+      { label: "Streams Offered",     path: "/academics", tab: "streams"    },
+      { label: "Academic Calendar",   path: "/academics", tab: "calendar"   },
     ],
   },
   {
-    id: "admissions",     label: "Admissions",     href: "#admissions",
+    label: "Admissions",
+    path: "/admissions",
     dropdown: [
-      { label: "Admission Overview",      href: "#admission-overview" },
-      { label: "Fee Structure",           href: "#fee-structure" },
-      { label: "Online Enquiry / Apply",  href: "#apply" },
-      { label: "FAQs",                    href: "#faqs" },
+      { label: "Admission Overview",     path: "/admissions", tab: "overview" },
+      { label: "Fee Structure",          path: "/admissions", tab: "fee"      },
+      { label: "Online Enquiry / Apply", path: "/admissions", tab: "apply"    },
+      { label: "FAQs",                   path: "/admissions", tab: "faqs"     },
     ],
   },
   {
-    id: "activities",     label: "Activities",     href: "#activities",
+    label: "Activities",
+    path: "/activities",
     dropdown: [
-      { label: "Annual Function",  href: "#annual-function" },
-      { label: "Sports Day",       href: "#sports-day" },
-      { label: "Cultural Events",  href: "#cultural-events" },
-      { label: "Competitions",     href: "#competitions" },
+      { label: "Annual Function",  path: "/activities", tab: "annual"       },
+      { label: "Sports Day",       path: "/activities", tab: "sports"       },
+      { label: "Cultural Events",  path: "/activities", tab: "cultural"     },
+      { label: "Competitions",     path: "/activities", tab: "competitions" },
     ],
   },
   {
-    id: "infrastructure", label: "Infrastructure", href: "#infrastructure",
+    label: "Infrastructure",
+    path: "/infrastructure",
     dropdown: [
-      { label: "Classrooms",        href: "#classrooms" },
-      { label: "Labs",              href: "#labs" },
-      { label: "Library",           href: "#library" },
-      { label: "Sports Facilities", href: "#sports-facilities" },
-      { label: "Safety & Transport",href: "#safety-transport" },
+      { label: "Classrooms",        path: "/infrastructure", tab: "classrooms" },
+      { label: "Labs",              path: "/infrastructure", tab: "labs"       },
+      { label: "Library",           path: "/infrastructure", tab: "library"    },
+      { label: "Sports Facilities", path: "/infrastructure", tab: "sports"     },
+      { label: "Safety & Transport",path: "/infrastructure", tab: "safety"     },
     ],
   },
-  { id: "gallery",  label: "Gallery",   href: "#gallery" },
   {
-    id: "notices",  label: "Notices",   href: "#notices",
+    label: "Gallery",
+    path: "/gallery",
+  },
+  {
+    label: "Notices",
+    path: "/notices",
     dropdown: [
-      { label: "Latest Notices", href: "#latest-notices" },
-      { label: "Holiday List",   href: "#holiday-list" },
+      { label: "Latest Notices",  path: "/notices", tab: "notices"  },
+      { label: "Holiday List",    path: "/notices", tab: "holidays" },
+      { label: "CBSE Documents",  path: "/notices", tab: "cbse"     },
     ],
   },
-  { id: "contact", label: "Contact Us", href: "#contact" },
+  {
+    label: "Contact Us",
+    path: "/contact",
+  },
 ];
 
-/* Smooth scroll helper */
-function scrollToSection(href) {
-  const id = href.replace("#", "");
-  const el = document.getElementById(id);
-  if (el) {
-    const offset = 80;
-    const top = el.getBoundingClientRect().top + window.scrollY - offset;
-    window.scrollTo({ top, behavior: "smooth" });
-  }
-}
+/* ═══════════════════════════════════════════════════════════
+   HOW TARGET PAGES SHOULD CONSUME location.state
+   ───────────────────────────────────────────────────────────
+   In any page component (e.g. AboutUs.jsx) add at the top:
+
+     import { useLocation } from "react-router-dom";
+     const location = useLocation();
+
+     useEffect(() => {
+       if (location.state?.tab) {
+         setActiveTab(location.state.tab);   // open correct panel
+         window.scrollTo({ top: 0 });
+       }
+     }, [location.state]);
+
+   The Admissions page reads tab === "apply" to jump to the
+   apply form. The Notices page reads tab === "cbse" to show
+   the CBSE Documents panel, etc.
+═══════════════════════════════════════════════════════════ */
 
 export default function Navbar() {
-  const [scrolled,         setScrolled]         = useState(false);
-  const [activeSection,    setActiveSection]     = useState("home");
-  const [openDropdown,     setOpenDropdown]      = useState(null);
-  const [mobileOpen,       setMobileOpen]        = useState(false);
-  const [mobileExpanded,   setMobileExpanded]    = useState(null);
-  const closeTimer = useRef(null);
+  const [menuOpen,       setMenuOpen]       = useState(false);
+  const [openDropdown,   setOpenDropdown]   = useState(null);
+  const [mobileExpanded, setMobileExpanded] = useState(null);
+  const [scrolled,       setScrolled]       = useState(false);
 
-  /* ── Scroll shadow ── */
+  const hoverTimer = useRef(null);
+  const location   = useLocation();
+  const navigate   = useNavigate();
+
+  /* scroll shadow */
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    const h = () => setScrolled(window.scrollY > 24);
+    window.addEventListener("scroll", h, { passive: true });
+    return () => window.removeEventListener("scroll", h);
   }, []);
 
-  /* ── Active section via IntersectionObserver ── */
+  /* close everything on route change */
   useEffect(() => {
-    const sectionIds = NAV_LINKS.map((l) => l.id);
-    const observers = [];
+    setOpenDropdown(null);
+    setMenuOpen(false);
+    setMobileExpanded(null);
+  }, [location.pathname]);
 
-    sectionIds.forEach((id) => {
-      const el = document.getElementById(id);
-      if (!el) return;
-      const obs = new IntersectionObserver(
-        ([entry]) => {
-          if (entry.isIntersecting) setActiveSection(id);
-        },
-        { rootMargin: "-30% 0px -60% 0px", threshold: 0 }
-      );
-      obs.observe(el);
-      observers.push(obs);
-    });
-
-    return () => observers.forEach((o) => o.disconnect());
-  }, []);
-
-  /* ── Dropdown helpers ── */
-  const handleMouseEnter = (id) => {
-    clearTimeout(closeTimer.current);
-    setOpenDropdown(id);
-  };
-  const handleMouseLeave = () => {
-    closeTimer.current = setTimeout(() => setOpenDropdown(null), 120);
+  /* ── navigate + pass tab state ── */
+  const goTo = (path, tab = null) => {
+    setOpenDropdown(null);
+    setMenuOpen(false);
+    setMobileExpanded(null);
+    navigate(path, { state: tab ? { tab } : {} });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  /* ── Close mobile menu on resize ── */
-  useEffect(() => {
-    const onResize = () => { if (window.innerWidth > 1024) setMobileOpen(false); };
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, []);
+  /* hover open/close with small delay so dropdown doesn't snap */
+  const hoverOpen  = (label) => { clearTimeout(hoverTimer.current); setOpenDropdown(label); };
+  const hoverClose = ()      => { hoverTimer.current = setTimeout(() => setOpenDropdown(null), 150); };
+  const hoverKeep  = ()      => { clearTimeout(hoverTimer.current); };
+
+  const isActivePage = (path) => location.pathname === path;
 
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;500;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800;900&family=Nunito:wght@500;600;700;800&display=swap');
 
         :root {
-          --navy:   #1a2e6e;
-          --royal:  #2347c5;
-          --sky:    #38b6ff;
-          --gold:   #ffc107;
-          --orange: #ff7043;
-          --white:  #ffffff;
-          --light:  #f0f6ff;
-          --strip-h: 36px;
-          --bar-h:   68px;
+          --navy:  #1a2e6e;
+          --royal: #2347c5;
+          --sky:   #38b6ff;
+          --gold:  #ffc107;
+          --orange:#ff7043;
+          --white: #fff;
+          --light: #f0f6ff;
+          --text:  #1a2236;
+          --muted: #6b7a99;
+          --nav-h: 70px;
         }
 
-        /* ─── Reset / base ─── */
+        /* ══ BASE ══ */
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-        a { text-decoration: none; color: inherit; }
 
-        /* ─── Wrapper ─── */
         .nvb-nav {
           position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+          background: rgba(255,255,255,0.97);
+          backdrop-filter: blur(14px) saturate(160%);
+          border-bottom: 1.5px solid rgba(35,71,197,0.08);
           font-family: 'Nunito', sans-serif;
-          transition: box-shadow 0.3s ease;
+          transition: box-shadow .28s, border-color .28s;
         }
         .nvb-nav.scrolled {
-          box-shadow: 0 4px 28px rgba(26,46,110,0.18);
+          box-shadow: 0 4px 28px rgba(26,46,110,0.11);
+          border-bottom-color: rgba(35,71,197,0.14);
         }
 
-        /* ─── Top strip ─── */
-        .nvb-strip {
-          background: var(--navy);
-          height: var(--strip-h);
+        /* ══ INNER ROW ══ */
+        .nvb-row {
+          max-width: 1280px; margin: 0 auto;
+          height: var(--nav-h);
           display: flex; align-items: center;
-          padding: 0 32px;
-          justify-content: space-between;
-          font-size: 0.72rem; color: rgba(255,255,255,0.8);
-          letter-spacing: 0.01em;
-        }
-        .nvb-strip a { color: var(--sky); transition: color 0.2s; }
-        .nvb-strip a:hover { color: #fff; }
-        .nvb-strip-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-        .nvb-strip-right { display: flex; align-items: center; gap: 10px; }
-        .nvb-strip-pipe { opacity: 0.3; }
-        .nvb-adm-badge {
-          background: linear-gradient(90deg, var(--gold), var(--orange));
-          color: #1a1a1a;
-          font-weight: 800; font-size: 0.68rem;
-          padding: 2px 10px; border-radius: 20px;
-          letter-spacing: 0.04em;
-          animation: pulse-badge 2.4s ease-in-out infinite;
-        }
-        @keyframes pulse-badge {
-          0%,100% { box-shadow: 0 0 0 0 rgba(255,193,7,0.4); }
-          50%      { box-shadow: 0 0 0 6px rgba(255,193,7,0); }
+          padding: 0 28px; gap: 4px;
         }
 
-        /* ─── Main bar ─── */
-        .nvb-bar {
-          background: #fff;
-          height: var(--bar-h);
-          display: flex; align-items: center;
-          padding: 0 28px;
-          gap: 20px;
-          border-bottom: 1px solid rgba(26,46,110,0.08);
-          transition: background 0.3s;
-        }
-        .scrolled .nvb-bar { background: rgba(255,255,255,0.97); backdrop-filter: blur(12px); }
-
-        /* ─── Logo ─── */
+        /* ══ LOGO ══ */
         .nvb-logo {
-          display: flex; align-items: center; gap: 12px;
-          flex-shrink: 0; cursor: pointer;
-          text-decoration: none;
+          display: flex; align-items: center; gap: 11px;
+          text-decoration: none; flex-shrink: 0;
+          margin-right: 20px; cursor: pointer; border: none; background: none;
         }
-        .nvb-logo-badge {
-          width: 52px; height: 56px;
-          flex-shrink: 0;
-          transition: transform 0.2s, filter 0.2s;
-          object-fit: contain;
-          filter: drop-shadow(0 3px 8px rgba(35,71,197,0.25));
+        .nvb-logo-img {
+          height: 50px; width: 50px; object-fit: contain; flex-shrink: 0;
+          filter: drop-shadow(0 2px 6px rgba(35,71,197,0.18));
         }
-        .nvb-logo:hover .nvb-logo-badge {
-          transform: translateY(-2px) scale(1.04);
-          filter: drop-shadow(0 6px 14px rgba(35,71,197,0.35));
+        .nvb-logo-words { display: flex; flex-direction: column; line-height: 1.18; }
+        .nvb-logo-top {
+          font-family: 'Baloo 2', cursive; font-weight: 900;
+          font-size: 1.06rem; color: var(--navy); letter-spacing: -.01em;
         }
-        .nvb-logo-text { line-height: 1.2; }
-        .nvb-logo-name {
-          font-family: 'Baloo 2', sans-serif;
-          font-weight: 800; font-size: 1.05rem;
-          color: var(--navy); letter-spacing: -0.01em;
-        }
-        .nvb-logo-sub {
-          font-size: 0.65rem; color: #7a88a8; font-weight: 600;
-          letter-spacing: 0.06em; text-transform: uppercase;
+        .nvb-logo-bottom {
+          font-size: 0.65rem; font-weight: 700; color: var(--muted);
+          letter-spacing: 0.05em; text-transform: uppercase;
         }
 
-        /* ─── Desktop nav ─── */
-        .nvb-desktop {
-          display: flex; align-items: center; gap: 2px;
-          flex: 1; justify-content: center;
-          list-style: none;
+        /* ══ DESKTOP LINKS LIST ══ */
+        .nvb-links {
+          display: flex; align-items: center; gap: 1px;
+          flex: 1; list-style: none; padding: 0;
         }
+        .nvb-item { position: relative; list-style: none; }
 
-        /* ─── Nav item ─── */
-        .nvb-item { position: relative; }
-
-        /* ─── Nav link ─── */
-        .nvb-link {
-          display: flex; align-items: center; gap: 4px;
-          padding: 8px 11px;
-          font-size: 0.835rem; font-weight: 700;
-          color: #3a4665;
-          border-radius: 8px;
-          cursor: pointer;
-          transition: color 0.2s, background 0.2s;
-          white-space: nowrap;
-          position: relative;
-          letter-spacing: 0.01em;
+        /* top-level button */
+        .nvb-btn {
+          display: inline-flex; align-items: center; gap: 3px;
+          padding: 8px 10px; border-radius: 10px;
+          font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.83rem;
+          color: var(--text); background: none; border: none;
+          cursor: pointer; white-space: nowrap; text-decoration: none;
+          position: relative; transition: color .18s, background .18s;
         }
-
-        /* Hover state */
-        .nvb-link:hover {
-          color: var(--royal);
-          background: rgba(35,71,197,0.06);
-        }
-
-        /* Active state — current section in view */
-        .nvb-link.is-active {
-          color: var(--royal);
-        }
-        .nvb-link.is-active::after {
-          content: '';
-          position: absolute; bottom: -2px; left: 10px; right: 10px;
-          height: 2.5px;
+        .nvb-btn:hover { color: var(--royal); background: rgba(35,71,197,.06); }
+        .nvb-btn.active { color: var(--royal); }
+        .nvb-btn.active::after {
+          content: ''; position: absolute;
+          bottom: 3px; left: 10px; right: 10px;
+          height: 2.5px; border-radius: 2px;
           background: linear-gradient(90deg, var(--royal), var(--sky));
-          border-radius: 4px;
-          animation: slide-in 0.25s ease;
-        }
-        @keyframes slide-in {
-          from { transform: scaleX(0); opacity: 0; }
-          to   { transform: scaleX(1); opacity: 1; }
         }
 
-        /* Active + hover combined */
-        .nvb-link.is-active:hover {
-          background: rgba(35,71,197,0.07);
-        }
-
-        /* Active dot indicator */
-        .nvb-link.is-active .nvb-dot {
-          display: inline-block;
-          width: 5px; height: 5px;
-          background: var(--royal);
-          border-radius: 50%;
-          margin-left: 2px;
-          animation: dot-pop 0.3s ease;
-        }
-        @keyframes dot-pop {
-          from { transform: scale(0); }
-          to   { transform: scale(1); }
-        }
-        .nvb-dot { display: none; }
-
-        /* Chevron */
+        /* chevron icon */
         .nvb-chevron {
-          width: 12px; height: 12px;
-          stroke: currentColor; fill: none;
-          stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round;
-          transition: transform 0.25s ease;
-          flex-shrink: 0;
+          width: 13px; height: 13px; flex-shrink: 0; margin-left: 2px;
+          transition: transform .2s;
         }
-        .nvb-item:hover .nvb-chevron,
-        .nvb-item[data-open="true"] .nvb-chevron {
-          transform: rotate(180deg);
-        }
+        .nvb-item.open .nvb-chevron { transform: rotate(180deg); }
 
-        /* ─── Dropdown ─── */
-        .nvb-dropdown {
+        /* ══ DROPDOWN PANEL ══ */
+        .nvb-dd {
           position: absolute; top: calc(100% + 10px); left: 50%;
-          transform: translateX(-50%);
-          min-width: 200px;
-          background: #fff;
-          border: 1px solid rgba(26,46,110,0.1);
-          border-radius: 12px;
-          padding: 6px;
-          box-shadow: 0 12px 40px rgba(26,46,110,0.14), 0 2px 8px rgba(26,46,110,0.06);
-          opacity: 0; pointer-events: none;
           transform: translateX(-50%) translateY(-8px);
-          transition: opacity 0.2s ease, transform 0.2s ease;
+          min-width: 210px;
+          background: #fff;
+          border: 1.5px solid rgba(35,71,197,.1);
+          border-radius: 16px;
+          box-shadow: 0 14px 44px rgba(26,46,110,.13), 0 2px 8px rgba(0,0,0,.05);
+          padding: 7px;
+          opacity: 0; visibility: hidden; pointer-events: none;
+          transition: opacity .2s, transform .2s, visibility .2s;
           z-index: 200;
         }
-        .nvb-dropdown::before {
-          content: '';
-          position: absolute; top: -6px; left: 50%;
-          transform: translateX(-50%);
-          width: 12px; height: 6px;
-          background: #fff;
-          clip-path: polygon(0% 100%, 50% 0%, 100% 100%);
-          border-top: 1px solid rgba(26,46,110,0.1);
-        }
-        .nvb-item[data-open="true"] .nvb-dropdown {
-          opacity: 1; pointer-events: all;
+        /* open state triggered by JS class */
+        .nvb-item.open .nvb-dd {
+          opacity: 1; visibility: visible; pointer-events: all;
           transform: translateX(-50%) translateY(0);
         }
-        .nvb-dropdown a {
+
+        /* dropdown item */
+        .nvb-dd-btn {
           display: flex; align-items: center; gap: 8px;
-          padding: 9px 14px;
-          font-size: 0.8rem; font-weight: 600;
-          color: #3a4665;
-          border-radius: 8px;
-          transition: background 0.15s, color 0.15s, transform 0.15s;
+          width: 100%; padding: 9px 12px; border-radius: 10px;
+          font-family: 'Nunito', sans-serif; font-size: 0.83rem; font-weight: 700;
+          color: var(--text); background: none; border: none;
+          cursor: pointer; text-align: left; white-space: nowrap;
+          transition: background .15s, color .15s, padding-left .15s;
         }
-        .nvb-dropdown a::before {
-          content: '→';
-          font-size: 0.75rem;
-          color: var(--royal);
-          opacity: 0;
-          transform: translateX(-4px);
-          transition: opacity 0.15s, transform 0.15s;
-          flex-shrink: 0;
+        .nvb-dd-btn:hover {
+          background: var(--light); color: var(--royal); padding-left: 18px;
         }
-        .nvb-dropdown a:hover {
-          background: var(--light);
-          color: var(--royal);
-          transform: translateX(2px);
+        .nvb-dd-dot {
+          width: 6px; height: 6px; border-radius: 50%;
+          background: rgba(35,71,197,.22); flex-shrink: 0;
+          transition: background .15s, transform .15s;
         }
-        .nvb-dropdown a:hover::before {
-          opacity: 1;
-          transform: translateX(0);
-        }
+        .nvb-dd-btn:hover .nvb-dd-dot { background: var(--royal); transform: scale(1.5); }
 
-        /* ─── CTA button ─── */
-        .nvb-cta {
-          flex-shrink: 0;
-          background: linear-gradient(135deg, var(--royal), #1a9bff);
-          color: #fff !important;
-          font-size: 0.78rem; font-weight: 800;
-          padding: 9px 20px; border-radius: 8px;
-          letter-spacing: 0.03em;
-          box-shadow: 0 4px 14px rgba(35,71,197,0.32);
-          transition: transform 0.2s, box-shadow 0.2s, filter 0.2s;
-          white-space: nowrap;
-          cursor: pointer;
+        /* thin divider inside dropdown */
+        .nvb-dd-div { height: 1px; background: rgba(35,71,197,.07); margin: 4px 8px; }
+
+        /* ══ APPLY CTA ══ */
+        .nvb-apply {
+          display: inline-flex; align-items: center; gap: 6px;
+          padding: 9px 18px; margin-left: 8px; flex-shrink: 0;
+          background: linear-gradient(135deg, var(--orange) 0%, #e53935 100%);
+          color: #fff; font-family: 'Baloo 2', cursive; font-weight: 800;
+          font-size: 0.84rem; border-radius: 100px;
+          border: none; cursor: pointer; white-space: nowrap;
+          text-decoration: none;
+          box-shadow: 0 4px 16px rgba(255,112,67,.35);
+          transition: transform .2s, box-shadow .2s;
         }
-        .nvb-cta:hover {
+        .nvb-apply:hover {
           transform: translateY(-2px);
-          box-shadow: 0 6px 20px rgba(35,71,197,0.4);
-          filter: brightness(1.06);
-        }
-        .nvb-cta:active { transform: translateY(0); }
-
-        /* ─── Hamburger ─── */
-        .nvb-hamburger {
-          display: none; flex-direction: column; justify-content: center;
-          align-items: center; gap: 5px;
-          width: 40px; height: 40px; cursor: pointer;
-          background: none; border: none; padding: 6px;
-          border-radius: 8px;
-          transition: background 0.2s;
-          flex-shrink: 0;
-        }
-        .nvb-hamburger:hover { background: var(--light); }
-        .nvb-hamburger span {
-          display: block; height: 2.5px; border-radius: 3px;
-          background: var(--navy);
-          transition: transform 0.3s ease, opacity 0.3s ease, width 0.3s ease;
-        }
-        .nvb-hamburger span:nth-child(1) { width: 22px; }
-        .nvb-hamburger span:nth-child(2) { width: 16px; }
-        .nvb-hamburger span:nth-child(3) { width: 22px; }
-        .nvb-hamburger.open span:nth-child(1) {
-          transform: translateY(7.5px) rotate(45deg); width: 22px;
-        }
-        .nvb-hamburger.open span:nth-child(2) { opacity: 0; }
-        .nvb-hamburger.open span:nth-child(3) {
-          transform: translateY(-7.5px) rotate(-45deg); width: 22px;
+          box-shadow: 0 8px 24px rgba(255,112,67,.45);
         }
 
-        /* ─── Mobile drawer ─── */
+        /* ══ HAMBURGER ══ */
+        .nvb-burger {
+          display: none; flex-direction: column; gap: 5px;
+          padding: 8px; cursor: pointer;
+          background: none; border: none; margin-left: auto;
+        }
+        .nvb-burger span {
+          display: block; width: 24px; height: 2.5px;
+          background: var(--navy); border-radius: 3px;
+          transition: all .28s; transform-origin: center;
+        }
+        .nvb-burger.open span:nth-child(1) { transform: translateY(7.5px) rotate(45deg); }
+        .nvb-burger.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+        .nvb-burger.open span:nth-child(3) { transform: translateY(-7.5px) rotate(-45deg); }
+
+        /* ══ MOBILE DRAWER ══ */
         .nvb-drawer {
-          position: fixed;
-          top: calc(var(--strip-h) + var(--bar-h));
-          left: 0; right: 0;
+          overflow: hidden; max-height: 0;
+          transition: max-height .36s cubic-bezier(.4,0,.2,1);
           background: #fff;
-          max-height: calc(100vh - var(--strip-h) - var(--bar-h));
-          overflow-y: auto;
-          transform: translateY(-12px);
-          opacity: 0;
-          pointer-events: none;
-          transition: transform 0.3s cubic-bezier(0.22,1,0.36,1), opacity 0.3s ease;
-          border-bottom: 3px solid var(--royal);
-          box-shadow: 0 20px 50px rgba(26,46,110,0.2);
-          z-index: 999;
+          border-top: 1.5px solid rgba(35,71,197,.08);
         }
-        .nvb-drawer.open {
-          transform: translateY(0);
-          opacity: 1;
-          pointer-events: all;
-        }
-        .nvb-drawer-inner { padding: 12px 16px 24px; }
+        .nvb-drawer.open { max-height: 88vh; overflow-y: auto; }
+        .nvb-drawer-inner { padding: 6px 16px 24px; }
 
-        /* Mobile link */
-        .mob-link {
+        .nvb-m-group { border-bottom: 1px solid rgba(35,71,197,.07); }
+        .nvb-m-top {
           display: flex; align-items: center; justify-content: space-between;
-          padding: 13px 16px;
-          font-size: 0.9rem; font-weight: 700;
-          color: #2a3555;
-          border-radius: 10px;
-          cursor: pointer;
-          transition: background 0.15s, color 0.15s;
-          border: none; background: none; width: 100%; text-align: left;
+          width: 100%; padding: 13px 8px;
+          font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.95rem;
+          color: var(--text); background: none; border: none;
+          cursor: pointer; text-align: left;
+          transition: color .15s;
         }
-        .mob-link:hover,
-        .mob-link.is-active { color: var(--royal); background: var(--light); }
-        .mob-link.is-active {
-          border-left: 3px solid var(--royal);
-          padding-left: 13px;
+        .nvb-m-top:hover, .nvb-m-top.active { color: var(--royal); }
+        .nvb-m-chev {
+          width: 15px; height: 15px; flex-shrink: 0;
+          transition: transform .22s;
         }
-        .mob-chevron {
-          width: 14px; height: 14px;
-          stroke: currentColor; fill: none;
-          stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round;
-          transition: transform 0.25s;
-          flex-shrink: 0;
-        }
-        .mob-chevron.rotated { transform: rotate(180deg); }
+        .nvb-m-chev.open { transform: rotate(180deg); }
 
-        /* Mobile sub-links */
-        .mob-sub {
-          overflow: hidden;
-          max-height: 0;
-          transition: max-height 0.35s cubic-bezier(0.22,1,0.36,1);
+        .nvb-m-subs {
+          overflow: hidden; max-height: 0;
+          transition: max-height .28s ease;
+          background: rgba(240,246,255,.55);
+          border-radius: 10px; margin-bottom: 6px;
         }
-        .mob-sub.open { max-height: 400px; }
-        .mob-sub a {
-          display: block;
-          padding: 10px 16px 10px 28px;
-          font-size: 0.82rem; font-weight: 600;
-          color: #6272a4;
+        .nvb-m-subs.open { max-height: 500px; }
+
+        .nvb-m-sub {
+          display: flex; align-items: center; gap: 8px;
+          width: 100%; padding: 10px 12px 10px 20px;
+          font-family: 'Nunito', sans-serif; font-size: 0.86rem; font-weight: 700;
+          color: #4a5568; background: none; border: none;
+          cursor: pointer; text-align: left;
+          transition: color .15s, background .15s;
           border-radius: 8px;
-          transition: color 0.15s, background 0.15s;
         }
-        .mob-sub a:hover { color: var(--royal); background: rgba(35,71,197,0.05); }
-
-        /* Mobile CTA */
-        .mob-cta {
-          display: block; margin: 14px 0 0;
-          background: linear-gradient(135deg, var(--royal), #1a9bff);
-          color: #fff; text-align: center;
-          font-weight: 800; font-size: 0.88rem;
-          padding: 13px; border-radius: 10px;
-          letter-spacing: 0.04em;
-          box-shadow: 0 4px 16px rgba(35,71,197,0.3);
+        .nvb-m-sub:hover { color: var(--royal); background: rgba(35,71,197,.07); }
+        .nvb-m-sub-dot {
+          width: 5px; height: 5px; border-radius: 50%;
+          background: rgba(35,71,197,.3); flex-shrink: 0;
         }
 
-        /* ─── Responsive ─── */
-        @media (max-width: 1060px) {
-          .nvb-desktop { display: none; }
-          .nvb-cta { display: none; }
-          .nvb-hamburger { display: flex; }
-          .nvb-bar { padding: 0 16px; }
+        .nvb-m-apply {
+          display: flex; align-items: center; justify-content: center; gap: 8px;
+          width: 100%; margin-top: 18px; padding: 14px;
+          background: linear-gradient(135deg, var(--orange), #e53935);
+          color: #fff; font-family: 'Baloo 2', cursive; font-weight: 800;
+          font-size: 1rem; border-radius: 14px; border: none; cursor: pointer;
+          box-shadow: 0 4px 16px rgba(255,112,67,.3);
         }
-        @media (max-width: 600px) {
-          .nvb-strip { padding: 0 16px; }
-          .strip-hide { display: none; }
+
+        /* ══ RESPONSIVE ══ */
+        @media (max-width: 1080px) {
+          .nvb-links, .nvb-apply { display: none; }
+          .nvb-burger { display: flex; }
         }
+        @media (max-width: 380px) {
+          .nvb-logo-bottom { display: none; }
+          .nvb-logo-top    { font-size: 0.88rem; }
+        }
+
+        /* spacer — keeps content below fixed nav */
+        .nvb-spacer { height: var(--nav-h); }
       `}</style>
 
-      <nav className={`nvb-nav${scrolled ? " scrolled" : ""}`}>
-
-        {/* ── Top strip ── */}
-        <div className="nvb-strip">
-          <div className="nvb-strip-left">
-            <span>📞 <a href="tel:8199903200">8199903200</a></span>
-            <span className="nvb-strip-pipe strip-hide">|</span>
-            <span className="strip-hide">📞 <a href="tel:9416228207">9416228207</a></span>
-            <span className="nvb-strip-pipe strip-hide">|</span>
-            <a href="mailto:nvbpublicschool@gmail.com" className="strip-hide">✉ nvbpublicschool@gmail.com</a>
-            <span className="nvb-strip-pipe strip-hide">|</span>
-            <span className="strip-hide">📍 VPO Dhamar, Rohtak</span>
-          </div>
-          <div className="nvb-strip-right">
-            <span className="strip-hide" style={{ color: "#8899cc" }}>Session 2026–27</span>
-            <span className="nvb-adm-badge">🎉 Admissions Open!</span>
-          </div>
-        </div>
-
-        {/* ── Main bar ── */}
-        <div className="nvb-bar">
+      {/* ── FIXED NAV ── */}
+      <nav className={`nvb-nav${scrolled ? " scrolled" : ""}`} role="navigation">
+        <div className="nvb-row">
 
           {/* Logo */}
-          <a className="nvb-logo" href="#home" onClick={(e) => { e.preventDefault(); scrollToSection("#home"); }}>
-            <img className="nvb-logo-badge" src={schoolLogo} alt="NVB Public School Logo" />
-            <div className="nvb-logo-text">
-              <div className="nvb-logo-name">NVB Public School</div>
-              <div className="nvb-logo-sub">New Vidya Bharti · Rohtak</div>
+          <button className="nvb-logo" onClick={() => goTo("/")} aria-label="Go to home">
+            <img src={logoImg} alt="NVB logo" className="nvb-logo-img" />
+            <div className="nvb-logo-words">
+              <span className="nvb-logo-top">NVB Public School</span>
+              <span className="nvb-logo-bottom">New Vidya Bharti Public School</span>
             </div>
-          </a>
-
-          {/* Desktop nav */}
-          <ul className="nvb-desktop">
-            {NAV_LINKS.map((link) => {
-              const isActive = activeSection === link.id;
-              const isOpen   = openDropdown === link.id;
-              return (
-                <li
-                  key={link.id}
-                  className="nvb-item"
-                  data-open={isOpen}
-                  onMouseEnter={() => link.dropdown && handleMouseEnter(link.id)}
-                  onMouseLeave={() => link.dropdown && handleMouseLeave()}
-                >
-                  <a
-                    className={`nvb-link${isActive ? " is-active" : ""}`}
-                    href={link.href}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      scrollToSection(link.href);
-                      setOpenDropdown(null);
-                    }}
-                  >
-                    {link.label}
-                    <span className="nvb-dot" />
-                    {link.dropdown && (
-                      <svg className="nvb-chevron" viewBox="0 0 24 24">
-                        <path d="M6 9l6 6 6-6" />
-                      </svg>
-                    )}
-                  </a>
-
-                  {link.dropdown && (
-                    <div className="nvb-dropdown">
-                      {link.dropdown.map((sub) => (
-                        <a
-                          key={sub.label}
-                          href={sub.href}
-                          onClick={(e) => {
-                            e.preventDefault();
-                            scrollToSection(sub.href);
-                            setOpenDropdown(null);
-                          }}
-                        >
-                          {sub.label}
-                        </a>
-                      ))}
-                    </div>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-
-          {/* CTA */}
-          <a
-            className="nvb-cta"
-            href="#apply"
-            onClick={(e) => { e.preventDefault(); scrollToSection("#apply"); }}
-          >
-            Apply Now →
-          </a>
-
-          {/* Hamburger */}
-          <button
-            className={`nvb-hamburger${mobileOpen ? " open" : ""}`}
-            aria-label="Toggle menu"
-            onClick={() => setMobileOpen((v) => !v)}
-          >
-            <span /><span /><span />
           </button>
-        </div>
-      </nav>
 
-      {/* ── Mobile drawer ── */}
-      <div className={`nvb-drawer${mobileOpen ? " open" : ""}`}>
-        <div className="nvb-drawer-inner">
-          {NAV_LINKS.map((link) => {
-            const isActive   = activeSection === link.id;
-            const isExpanded = mobileExpanded === link.id;
-            return (
-              <div key={link.id}>
+          {/* ── Desktop nav links ── */}
+          <ul className="nvb-links" role="menubar">
+            {NAV.map((link) => (
+              <li
+                key={link.label}
+                className={`nvb-item${openDropdown === link.label ? " open" : ""}`}
+                role="none"
+                onMouseEnter={() => link.dropdown && hoverOpen(link.label)}
+                onMouseLeave={() => link.dropdown && hoverClose()}
+              >
+                {/* Top-level button */}
                 <button
-                  className={`mob-link${isActive ? " is-active" : ""}`}
+                  role="menuitem"
+                  aria-haspopup={!!link.dropdown}
+                  aria-expanded={openDropdown === link.label}
+                  className={`nvb-btn${isActivePage(link.path) ? " active" : ""}`}
                   onClick={() => {
-                    if (link.dropdown) {
-                      setMobileExpanded(isExpanded ? null : link.id);
-                    } else {
-                      scrollToSection(link.href);
-                      setMobileOpen(false);
+                    if (!link.dropdown) goTo(link.path);
+                    else {
+                      /* toggle on click as well as hover */
+                      setOpenDropdown(o => o === link.label ? null : link.label);
                     }
                   }}
                 >
                   {link.label}
                   {link.dropdown && (
-                    <svg className={`mob-chevron${isExpanded ? " rotated" : ""}`} viewBox="0 0 24 24">
+                    <svg className="nvb-chevron" viewBox="0 0 24 24" fill="none"
+                      stroke="currentColor" strokeWidth="2.5"
+                      strokeLinecap="round" strokeLinejoin="round">
                       <path d="M6 9l6 6 6-6" />
                     </svg>
                   )}
                 </button>
 
+                {/* Dropdown panel */}
                 {link.dropdown && (
-                  <div className={`mob-sub${isExpanded ? " open" : ""}`}>
-                    {link.dropdown.map((sub) => (
-                      <a
+                  <div
+                    className="nvb-dd"
+                    role="menu"
+                    onMouseEnter={hoverKeep}
+                    onMouseLeave={hoverClose}
+                  >
+                    {link.dropdown.map((sub, si) => (
+                      <button
                         key={sub.label}
-                        href={sub.href}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          scrollToSection(sub.href);
-                          setMobileOpen(false);
-                        }}
+                        role="menuitem"
+                        className="nvb-dd-btn"
+                        onClick={() => goTo(sub.path, sub.tab)}
                       >
-                        → {sub.label}
-                      </a>
+                        <span className="nvb-dd-dot" />
+                        {sub.label}
+                      </button>
                     ))}
                   </div>
                 )}
-              </div>
-            );
-          })}
+              </li>
+            ))}
+          </ul>
 
-          <a
-            className="mob-cta"
-            href="#apply"
-            onClick={(e) => { e.preventDefault(); scrollToSection("#apply"); setMobileOpen(false); }}
+          {/* Desktop Apply CTA */}
+          <button
+            className="nvb-apply"
+            onClick={() => goTo("/admissions", "apply")}
           >
-            🎓 Apply for Admission 2026–27
-          </a>
+            🎓 Apply Now
+          </button>
+
+          {/* Mobile hamburger */}
+          <button
+            className={`nvb-burger${menuOpen ? " open" : ""}`}
+            onClick={() => setMenuOpen(o => !o)}
+            aria-label="Toggle menu"
+            aria-expanded={menuOpen}
+          >
+            <span /><span /><span />
+          </button>
         </div>
-      </div>
+
+        {/* ── Mobile drawer ── */}
+        <div className={`nvb-drawer${menuOpen ? " open" : ""}`} aria-hidden={!menuOpen}>
+          <div className="nvb-drawer-inner">
+            {NAV.map((link) => (
+              <div className="nvb-m-group" key={link.label}>
+                {link.dropdown ? (
+                  <>
+                    {/* expandable parent */}
+                    <button
+                      className={`nvb-m-top${isActivePage(link.path) ? " active" : ""}`}
+                      aria-expanded={mobileExpanded === link.label}
+                      onClick={() =>
+                        setMobileExpanded(p => p === link.label ? null : link.label)
+                      }
+                    >
+                      <span>{link.label}</span>
+                      <svg
+                        className={`nvb-m-chev${mobileExpanded === link.label ? " open" : ""}`}
+                        viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"
+                      >
+                        <path d="M6 9l6 6 6-6" />
+                      </svg>
+                    </button>
+
+                    {/* sub-items */}
+                    <div className={`nvb-m-subs${mobileExpanded === link.label ? " open" : ""}`}>
+                      {link.dropdown.map((sub) => (
+                        <button
+                          key={sub.label}
+                          className="nvb-m-sub"
+                          onClick={() => goTo(sub.path, sub.tab)}
+                        >
+                          <span className="nvb-m-sub-dot" />
+                          {sub.label}
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                ) : (
+                  /* plain link */
+                  <button
+                    className={`nvb-m-top${isActivePage(link.path) ? " active" : ""}`}
+                    onClick={() => goTo(link.path)}
+                  >
+                    {link.label}
+                  </button>
+                )}
+              </div>
+            ))}
+
+            {/* Mobile Apply CTA */}
+            <button
+              className="nvb-m-apply"
+              onClick={() => goTo("/admissions", "apply")}
+            >
+              🎓 Apply for Admission 2026–27
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      {/* Push page content below fixed navbar */}
+      <div className="nvb-spacer" aria-hidden="true" />
     </>
   );
 }
