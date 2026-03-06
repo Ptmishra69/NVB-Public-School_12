@@ -526,63 +526,8 @@ function AcademicCalendar({ inView }) {
    MAIN COMPONENT
 ═════════════════════════════════════════ */
 export default function Academics() {
-  const [activeTab,   setActiveTab]   = useState("curriculum");
-  const [navStuck,    setNavStuck]    = useState(false);
-  const [sectionInAc, setSectionInAc] = useState(false);
-
-  const sectionRef  = useRef(null);
-  const subNavRef   = useRef(null);
-  const sentinelRef = useRef(null); // element just above subnav
-
+  const [activeTab, setActiveTab] = useState("curriculum");
   const [panelRef, panelInView] = useInView(0.05);
-
-  /* ── Sticky subnav: sticks when section is in view ── */
-  useEffect(() => {
-    const handleScroll = () => {
-      const section = sectionRef.current;
-      const sentinel = sentinelRef.current;
-      if (!section || !sentinel) return;
-
-      const sectionTop    = section.getBoundingClientRect().top;
-      const sectionBottom = section.getBoundingClientRect().bottom;
-      const sentinelTop   = sentinel.getBoundingClientRect().top;
-      const navH = 104; // main navbar height
-
-      // Stick when section is on screen and sentinel has scrolled past navbar
-      const shouldStick = sectionTop <= navH && sectionBottom > navH + 60;
-      setNavStuck(shouldStick);
-      setSectionInAc(sectionTop <= navH);
-    };
-
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  /* ── Auto-detect active tab via scroll position ── */
-  useEffect(() => {
-    const NAV_OFFSET = 180; // main nav + subnav
-    const handleScroll = () => {
-      for (let i = TABS.length - 1; i >= 0; i--) {
-        const el = document.getElementById(`ac-${TABS[i].id}`);
-        if (el && el.getBoundingClientRect().top <= NAV_OFFSET) {
-          setActiveTab(TABS[i].id);
-          return;
-        }
-      }
-    };
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  /* ── Smooth scroll to sub-section ── */
-  const scrollToTab = (id) => {
-    const el = document.getElementById(`ac-${id}`);
-    if (!el) return;
-    const offset = navStuck ? 166 : 120; // main nav + subnav height
-    const top = el.getBoundingClientRect().top + window.scrollY - offset;
-    window.scrollTo({ top, behavior: "smooth" });
-    setActiveTab(id);
-  };
 
   return (
     <>
@@ -595,8 +540,6 @@ export default function Academics() {
           --navy:   #0f1d4a;
           --light:  #f0f6ff;
           --white:  #ffffff;
-          --main-nav: 104px;  /* strip 36 + bar 68 */
-          --sub-nav:  58px;
         }
 
         /* ════ SECTION WRAPPER ════ */
@@ -639,60 +582,68 @@ export default function Academics() {
           max-width: 520px; margin: 0 auto; line-height: 1.65;
         }
 
-        /* ════ STICKY SUB-NAV ════ */
-        .ac-subnav-sentinel { height: 1px; }
-
+        /* ════ NEW CENTERED NON-STICKY SUB-NAV ════ */
         .ac-subnav {
           background: #fff;
           border-bottom: 2px solid rgba(35,71,197,0.1);
-          z-index: 90;
-          transition: box-shadow 0.3s;
+          padding: 32px 0;
+          position: static;
+          z-index: 50;
+          box-shadow: none;
         }
-        .ac-subnav.stuck {
-          position: fixed;
-          top: var(--main-nav);
-          left: 0; right: 0;
-          box-shadow: 0 4px 20px rgba(35,71,197,0.12);
-        }
+
         .ac-subnav-inner {
-          max-width: 1180px; margin: 0 auto;
+          max-width: 1180px;
+          margin: 0 auto;
           padding: 0 32px;
-          display: flex; align-items: stretch;
-          gap: 0;
-          overflow-x: auto;
-          scrollbar-width: none;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 16px;
+          flex-wrap: wrap;
         }
-        .ac-subnav-inner::-webkit-scrollbar { display: none; }
 
         .ac-snav-btn {
-          display: flex; align-items: center; gap: 7px;
-          padding: 16px 22px;
-          font-size: 0.83rem; font-weight: 700;
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          padding: 14px 32px;
+          font-size: 0.9rem;
+          font-weight: 700;
           color: #6272a4;
-          border: none; background: none; cursor: pointer;
+          border: 2px solid #dbe4ff;
+          background: #fff;
+          border-radius: 8px;
+          cursor: pointer;
           white-space: nowrap;
-          position: relative;
-          transition: color 0.2s;
-          border-bottom: 3px solid transparent;
-          margin-bottom: -2px;
+          transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+          box-shadow: 0 2px 8px rgba(35,71,197,0.06);
+          text-transform: uppercase;
+          letter-spacing: 0.05em;
         }
-        .ac-snav-btn:hover { color: var(--royal); }
-        .ac-snav-btn.active {
-          color: var(--royal);
-          border-bottom-color: var(--royal);
-        }
-        .ac-snav-btn .snav-icon { font-size: 1rem; }
 
-        /* Spacer for when subnav is sticky (prevent jump) */
-        .ac-subnav-spacer {
-          height: var(--sub-nav);
-          display: none;
+        .ac-snav-btn:hover {
+          border-color: var(--royal);
+          color: var(--royal);
+          box-shadow: 0 6px 16px rgba(35,71,197,0.12);
+          transform: translateY(-3px);
         }
-        .ac-subnav-spacer.visible { display: block; }
+
+        .ac-snav-btn.active {
+          background: linear-gradient(135deg, var(--royal), #1a2e6e);
+          color: #fff;
+          border-color: transparent;
+          box-shadow: 0 8px 24px rgba(35,71,197,0.25);
+        }
+
+        .ac-snav-btn .snav-icon {
+          font-size: 1rem;
+        }
 
         /* ════ CONTENT AREA ════ */
         .ac-content {
-          max-width: 1180px; margin: 0 auto;
+          max-width: 1180px;
+          margin: 0 auto;
           padding: 0 32px 80px;
         }
 
@@ -700,93 +651,140 @@ export default function Academics() {
         .ac-sub-section {
           padding-top: 64px;
         }
-        .ac-sub-section:first-child { padding-top: 48px; }
+        .ac-sub-section:first-child {
+          padding-top: 48px;
+        }
 
         /* Shared fade animation */
         .fade-up {
-          opacity: 0; transform: translateY(24px);
+          opacity: 0;
+          transform: translateY(24px);
           transition: opacity 0.6s ease var(--d,0s), transform 0.6s ease var(--d,0s);
         }
-        .fade-up.vis { opacity: 1; transform: translateY(0); }
+        .fade-up.vis {
+          opacity: 1;
+          transform: translateY(0);
+        }
 
         /* Panel wrapper */
-        .ac-panel { display: flex; flex-direction: column; gap: 32px; }
+        .ac-panel {
+          display: flex;
+          flex-direction: column;
+          gap: 32px;
+        }
 
         /* Shared heading styles */
         .cl-title {
           font-family: 'Baloo 2', cursive;
-          font-weight: 900; font-size: clamp(1.6rem, 3vw, 2.4rem);
-          color: var(--navy); margin-bottom: 10px;
+          font-weight: 900;
+          font-size: clamp(1.6rem, 3vw, 2.4rem);
+          color: var(--navy);
+          margin-bottom: 10px;
         }
         .cl-accent { color: var(--royal); }
         .cl-sub {
-          color: #6272a4; font-size: 0.95rem;
-          line-height: 1.7; max-width: 680px;
+          color: #6272a4;
+          font-size: 0.95rem;
+          line-height: 1.7;
+          max-width: 680px;
         }
 
         /* ════════════════════════
            CURRICULUM OVERVIEW
         ════════════════════════ */
         .cur-hero {
-          position: relative; border-radius: 20px; overflow: hidden;
+          position: relative;
+          border-radius: 20px;
+          overflow: hidden;
           height: 420px;
           box-shadow: 0 16px 48px rgba(35,71,197,0.14);
         }
         .cur-hero-img {
-          width: 100%; height: 100%;
-          object-fit: cover; object-position: center 40%;
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          object-position: center 40%;
           transition: transform 8s ease;
           display: block;
         }
         .cur-hero:hover .cur-hero-img { transform: scale(1.04); }
         .cur-hero-overlay {
-          position: absolute; inset: 0;
+          position: absolute;
+          inset: 0;
           background: linear-gradient(120deg,
             rgba(10,20,60,0.82) 0%,
             rgba(10,20,60,0.55) 55%,
             rgba(10,20,60,0.2) 100%);
         }
         .cur-hero-text {
-          position: absolute; left: 44px; top: 50%;
+          position: absolute;
+          left: 44px;
+          top: 50%;
           transform: translateY(-50%);
-          max-width: 480px; z-index: 2;
+          max-width: 480px;
+          z-index: 2;
         }
         .cur-hero-badge {
           display: inline-block;
-          background: rgba(56,182,255,0.15); border: 1px solid rgba(56,182,255,0.3);
-          color: #38b6ff; font-size: 0.72rem; font-weight: 800;
-          letter-spacing: 0.08em; text-transform: uppercase;
-          padding: 5px 14px; border-radius: 100px; margin-bottom: 14px;
+          background: rgba(56,182,255,0.15);
+          border: 1px solid rgba(56,182,255,0.3);
+          color: #38b6ff;
+          font-size: 0.72rem;
+          font-weight: 800;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+          padding: 5px 14px;
+          border-radius: 100px;
+          margin-bottom: 14px;
         }
         .cur-hero-title {
           font-family: 'Baloo 2', cursive;
-          font-weight: 900; font-size: clamp(1.5rem, 2.8vw, 2.2rem);
-          color: #fff; line-height: 1.18; margin-bottom: 12px;
+          font-weight: 900;
+          font-size: clamp(1.5rem, 2.8vw, 2.2rem);
+          color: #fff;
+          line-height: 1.18;
+          margin-bottom: 12px;
         }
         .cur-hero-sub {
-          color: rgba(255,255,255,0.65); font-size: 0.9rem;
+          color: rgba(255,255,255,0.65);
+          font-size: 0.9rem;
           line-height: 1.65;
         }
         .cur-stat-pills {
-          position: absolute; bottom: 24px; left: 44px; right: 44px;
-          display: flex; gap: 10px; flex-wrap: wrap; z-index: 2;
+          position: absolute;
+          bottom: 24px;
+          left: 44px;
+          right: 44px;
+          display: flex;
+          gap: 10px;
+          flex-wrap: wrap;
+          z-index: 2;
         }
         .cur-pill {
           background: rgba(255,255,255,0.12);
           backdrop-filter: blur(8px);
           border: 1px solid rgba(255,255,255,0.2);
-          color: #fff; font-size: 0.76rem; font-weight: 700;
-          padding: 6px 14px; border-radius: 100px;
+          color: #fff;
+          font-size: 0.76rem;
+          font-weight: 700;
+          padding: 6px 14px;
+          border-radius: 100px;
         }
         .cur-philosophy {
-          display: flex; align-items: flex-start; gap: 18px;
-          background: #fff; border: 1px solid rgba(35,71,197,0.1);
-          border-radius: 14px; padding: 24px 28px;
+          display: flex;
+          align-items: flex-start;
+          gap: 18px;
+          background: #fff;
+          border: 1px solid rgba(35,71,197,0.1);
+          border-radius: 14px;
+          padding: 24px 28px;
           box-shadow: 0 4px 16px rgba(35,71,197,0.06);
         }
         .cur-phi-icon { font-size: 2rem; flex-shrink: 0; margin-top: 2px; }
         .cur-phi-text {
-          color: #3a4665; font-size: 0.92rem; line-height: 1.72;
+          color: #3a4665;
+          font-size: 0.92rem;
+          line-height: 1.72;
         }
         .cur-phi-text strong { color: var(--royal); }
         .cur-grid {
@@ -795,7 +793,8 @@ export default function Academics() {
           gap: 16px;
         }
         .cur-card {
-          background: #fff; border-radius: 14px;
+          background: #fff;
+          border-radius: 14px;
           border: 1px solid rgba(35,71,197,0.08);
           padding: 22px 20px;
           box-shadow: 0 2px 12px rgba(35,71,197,0.05);
@@ -807,8 +806,10 @@ export default function Academics() {
         }
         .cur-card-icon { font-size: 1.8rem; margin-bottom: 12px; }
         .cur-card-title {
-          font-weight: 800; font-size: 0.9rem;
-          color: var(--navy); margin-bottom: 6px;
+          font-weight: 800;
+          font-size: 0.9rem;
+          color: var(--navy);
+          margin-bottom: 6px;
         }
         .cur-card-desc { font-size: 0.8rem; color: #6272a4; line-height: 1.55; }
 
@@ -817,24 +818,34 @@ export default function Academics() {
         ════════════════════════ */
         .cl-header { margin-bottom: 4px; }
         .cl-journey {
-          display: flex; align-items: center;
-          gap: 0; overflow-x: auto;
-          padding: 12px 0; margin-bottom: 4px;
+          display: flex;
+          align-items: center;
+          gap: 0;
+          overflow-x: auto;
+          padding: 12px 0;
+          margin-bottom: 4px;
           scrollbar-width: none;
         }
         .cl-journey::-webkit-scrollbar { display: none; }
         .cl-stage { display: flex; align-items: center; flex: 1; min-width: 60px; }
         .cl-stage-dot {
-          width: 52px; height: 52px; border-radius: 50%;
-          display: flex; align-items: center; justify-content: center;
-          font-size: 1.5rem; flex-shrink: 0;
+          width: 52px;
+          height: 52px;
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 1.5rem;
+          flex-shrink: 0;
           background: #fff;
           transition: transform 0.2s;
           cursor: default;
         }
         .cl-stage-dot:hover { transform: scale(1.12); }
         .cl-stage-line {
-          height: 3px; flex: 1; min-width: 20px;
+          height: 3px;
+          flex: 1;
+          min-width: 20px;
           border-radius: 2px;
         }
         .cl-cards {
@@ -843,7 +854,8 @@ export default function Academics() {
           gap: 16px;
         }
         .cl-card {
-          background: #fff; border-radius: 14px;
+          background: #fff;
+          border-radius: 14px;
           border: 1px solid rgba(35,71,197,0.08);
           overflow: hidden;
           box-shadow: 0 2px 12px rgba(35,71,197,0.05);
@@ -852,11 +864,16 @@ export default function Academics() {
         }
         .cl-card:hover { transform: translateY(-4px); box-shadow: 0 10px 28px rgba(35,71,197,0.12); }
         .cl-card-bar {
-          position: absolute; bottom: 0; left: 0; right: 0;
+          position: absolute;
+          bottom: 0;
+          left: 0;
+          right: 0;
           height: 3px;
         }
         .cl-card-top {
-          display: flex; align-items: center; gap: 12px;
+          display: flex;
+          align-items: center;
+          gap: 12px;
           padding: 18px 18px 12px;
         }
         .cl-card-emoji { font-size: 1.8rem; }
@@ -864,19 +881,28 @@ export default function Academics() {
         .cl-card-grades { font-size: 0.74rem; color: #8892b0; font-weight: 600; margin-top: 2px; }
         .cl-card-desc { font-size: 0.8rem; color: #6272a4; line-height: 1.55; padding: 0 18px 22px; }
         .cl-photo-strip {
-          position: relative; border-radius: 16px; overflow: hidden;
+          position: relative;
+          border-radius: 16px;
+          overflow: hidden;
           height: 240px;
           box-shadow: 0 8px 28px rgba(35,71,197,0.12);
         }
         .cl-photo { width: 100%; height: 100%; object-fit: cover; object-position: center 35%; }
         .cl-photo-overlay {
-          position: absolute; inset: 0;
+          position: absolute;
+          inset: 0;
           background: linear-gradient(to top, rgba(10,20,60,0.75) 0%, transparent 55%);
-          display: flex; align-items: flex-end; padding: 20px 24px;
+          display: flex;
+          align-items: flex-end;
+          padding: 20px 24px;
         }
         .cl-photo-caption {
-          display: flex; align-items: center; gap: 10px;
-          color: rgba(255,255,255,0.85); font-size: 0.83rem; font-weight: 600;
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          color: rgba(255,255,255,0.85);
+          font-size: 0.83rem;
+          font-weight: 600;
         }
         .cl-photo-badge { font-size: 1.2rem; }
 
@@ -885,26 +911,38 @@ export default function Academics() {
         ════════════════════════ */
         .st-header { margin-bottom: 4px; }
         .st-tabs {
-          display: flex; gap: 12px; flex-wrap: wrap;
+          display: flex;
+          gap: 12px;
+          flex-wrap: wrap;
         }
         .st-tab {
-          display: flex; align-items: center; gap: 8px;
+          display: flex;
+          align-items: center;
+          gap: 8px;
           padding: 11px 24px;
           font-family: 'Nunito', sans-serif;
-          font-weight: 700; font-size: 0.88rem;
-          border: 2px solid; border-radius: 100px;
-          cursor: pointer; background: #fff;
+          font-weight: 700;
+          font-size: 0.88rem;
+          border: 2px solid;
+          border-radius: 100px;
+          cursor: pointer;
+          background: #fff;
           transition: all 0.22s;
         }
         .st-tab:hover { transform: translateY(-2px); }
         .st-tab-icon { font-size: 1.1rem; }
         .st-detail { background: #fff; border-radius: 18px; overflow: hidden; box-shadow: 0 4px 20px rgba(35,71,197,0.08); border: 1px solid rgba(35,71,197,0.08); }
         .st-banner {
-          padding: 32px 36px; position: relative; overflow: hidden;
-          display: flex; align-items: center;
+          padding: 32px 36px;
+          position: relative;
+          overflow: hidden;
+          display: flex;
+          align-items: center;
         }
         .st-banner-deco {
-          position: absolute; border-radius: 50%; pointer-events: none;
+          position: absolute;
+          border-radius: 50%;
+          pointer-events: none;
         }
         .st-deco1 { width: 220px; height: 220px; background: rgba(255,255,255,0.07); right: -50px; top: -60px; }
         .st-deco2 { width: 140px; height: 140px; background: rgba(255,255,255,0.05); right: 120px; bottom: -50px; }
@@ -913,8 +951,10 @@ export default function Academics() {
         .st-banner-name { font-family: 'Baloo 2', cursive; font-weight: 900; font-size: 1.6rem; color: #fff; }
         .st-banner-tagline { color: rgba(255,255,255,0.7); font-size: 0.88rem; margin-top: 4px; }
         .st-content-grid {
-          display: grid; grid-template-columns: repeat(3, 1fr);
-          gap: 0; border-top: 1px solid rgba(35,71,197,0.07);
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 0;
+          border-top: 1px solid rgba(35,71,197,0.07);
         }
         .st-col-card {
           padding: 24px 24px;
@@ -922,52 +962,85 @@ export default function Academics() {
         }
         .st-col-card:last-child { border-right: none; }
         .st-col-head {
-          font-weight: 800; font-size: 0.82rem;
-          letter-spacing: 0.04em; text-transform: uppercase;
-          margin-bottom: 14px; display: flex; align-items: center; gap: 6px;
+          font-weight: 800;
+          font-size: 0.82rem;
+          letter-spacing: 0.04em;
+          text-transform: uppercase;
+          margin-bottom: 14px;
+          display: flex;
+          align-items: center;
+          gap: 6px;
         }
         .st-pick { font-weight: 600; text-transform: none; letter-spacing: 0; font-size: 0.75rem; opacity: 0.7; }
         .st-subject-row {
-          display: flex; align-items: center; gap: 10px;
-          font-size: 0.84rem; color: #3a4665; font-weight: 600;
-          padding: 6px 0; border-bottom: 1px solid rgba(35,71,197,0.05);
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          font-size: 0.84rem;
+          color: #3a4665;
+          font-weight: 600;
+          padding: 6px 0;
+          border-bottom: 1px solid rgba(35,71,197,0.05);
         }
         .st-subject-row:last-child { border-bottom: none; }
         .st-elective-row { opacity: 0.8; }
         .st-subj-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
         .st-careers-wrap { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
         .st-career-chip {
-          font-size: 0.76rem; font-weight: 700;
-          border: 1.5px solid; border-radius: 100px;
+          font-size: 0.76rem;
+          font-weight: 700;
+          border: 1.5px solid;
+          border-radius: 100px;
           padding: 4px 12px;
         }
         .st-cta {
-          display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;
-          padding: 20px 28px; background: #f7f9ff;
-          font-size: 0.85rem; color: #5a6882; font-weight: 600;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          flex-wrap: wrap;
+          gap: 14px;
+          padding: 20px 28px;
+          background: #f7f9ff;
+          font-size: 0.85rem;
+          color: #5a6882;
+          font-weight: 600;
         }
         .st-cta-btn {
-          display: inline-block; padding: 10px 22px;
-          color: #fff; font-weight: 800; font-size: 0.82rem;
-          border-radius: 100px; text-decoration: none;
+          display: inline-block;
+          padding: 10px 22px;
+          color: #fff;
+          font-weight: 800;
+          font-size: 0.82rem;
+          border-radius: 100px;
+          text-decoration: none;
           transition: transform 0.2s, filter 0.2s;
           white-space: nowrap;
         }
         .st-cta-btn:hover { transform: translateY(-2px); filter: brightness(1.08); }
         .st-photo-wrap {
-          position: relative; border-radius: 16px; overflow: hidden;
-          height: 280px; box-shadow: 0 8px 28px rgba(35,71,197,0.12);
+          position: relative;
+          border-radius: 16px;
+          overflow: hidden;
+          height: 280px;
+          box-shadow: 0 8px 28px rgba(35,71,197,0.12);
         }
         .st-photo { width: 100%; height: 100%; object-fit: cover; object-position: center 25%; }
         .st-photo-overlay {
-          position: absolute; inset: 0;
+          position: absolute;
+          inset: 0;
           background: linear-gradient(to top, rgba(10,20,60,0.7) 0%, transparent 55%);
         }
         .st-photo-badge {
-          position: absolute; bottom: 18px; left: 24px;
-          background: rgba(0,0,0,0.5); backdrop-filter: blur(8px);
-          color: #fff; font-size: 0.8rem; font-weight: 700;
-          padding: 7px 16px; border-radius: 100px;
+          position: absolute;
+          bottom: 18px;
+          left: 24px;
+          background: rgba(0,0,0,0.5);
+          backdrop-filter: blur(8px);
+          color: #fff;
+          font-size: 0.8rem;
+          font-weight: 700;
+          padding: 7px 16px;
+          border-radius: 100px;
           border: 1px solid rgba(255,255,255,0.15);
         }
 
@@ -976,14 +1049,22 @@ export default function Academics() {
         ════════════════════════ */
         .cal-header { margin-bottom: 4px; }
         .cal-legend {
-          display: flex; flex-wrap: wrap; gap: 14px;
-          padding: 14px 20px; background: #fff;
-          border-radius: 12px; border: 1px solid rgba(35,71,197,0.08);
+          display: flex;
+          flex-wrap: wrap;
+          gap: 14px;
+          padding: 14px 20px;
+          background: #fff;
+          border-radius: 12px;
+          border: 1px solid rgba(35,71,197,0.08);
           box-shadow: 0 2px 8px rgba(35,71,197,0.04);
         }
         .cal-legend-item {
-          display: flex; align-items: center; gap: 7px;
-          font-size: 0.78rem; font-weight: 700; color: #5a6882;
+          display: flex;
+          align-items: center;
+          gap: 7px;
+          font-size: 0.78rem;
+          font-weight: 700;
+          color: #5a6882;
         }
         .cal-legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
 
@@ -993,7 +1074,8 @@ export default function Academics() {
           gap: 16px;
         }
         .cal-month-card {
-          background: #fff; border-radius: 14px;
+          background: #fff;
+          border-radius: 14px;
           border: 1px solid rgba(35,71,197,0.09);
           overflow: hidden;
           box-shadow: 0 2px 10px rgba(35,71,197,0.05);
@@ -1003,59 +1085,81 @@ export default function Academics() {
         .cal-month-card:hover { box-shadow: 0 6px 20px rgba(35,71,197,0.11); transform: translateY(-2px); }
         .cal-month-expanded { border-color: var(--royal); box-shadow: 0 8px 28px rgba(35,71,197,0.15); }
         .cal-month-head {
-          display: flex; align-items: center; justify-content: space-between;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
           padding: 12px 16px;
           background: linear-gradient(135deg, var(--navy), #1a2e6e);
         }
         .cal-month-name { font-family: 'Baloo 2', cursive; font-weight: 800; color: #fff; font-size: 1rem; }
         .cal-month-year { font-size: 0.72rem; color: rgba(255,255,255,0.5); font-weight: 600; }
         .cal-event-count {
-          font-size: 0.68rem; font-weight: 800;
-          background: rgba(56,182,255,0.25); color: var(--sky);
-          padding: 3px 8px; border-radius: 100px;
+          font-size: 0.68rem;
+          font-weight: 800;
+          background: rgba(56,182,255,0.25);
+          color: var(--sky);
+          padding: 3px 8px;
+          border-radius: 100px;
         }
 
         .cal-dow-row {
-          display: grid; grid-template-columns: repeat(7, 1fr);
+          display: grid;
+          grid-template-columns: repeat(7, 1fr);
           padding: 8px 10px 4px;
           gap: 2px;
         }
         .cal-dow {
-          text-align: center; font-size: 0.62rem;
-          font-weight: 800; color: #8892b0;
+          text-align: center;
+          font-size: 0.62rem;
+          font-weight: 800;
+          color: #8892b0;
           letter-spacing: 0.04em;
         }
 
         .cal-day-grid {
-          display: grid; grid-template-columns: repeat(7, 1fr);
-          gap: 2px; padding: 0 10px 10px;
+          display: grid;
+          grid-template-columns: repeat(7, 1fr);
+          gap: 2px;
+          padding: 0 10px 10px;
         }
         .cal-day-empty { height: 28px; }
         .cal-day {
-          height: 28px; width: 100%;
-          display: flex; flex-direction: column;
-          align-items: center; justify-content: center;
-          font-size: 0.72rem; font-weight: 600;
-          color: #3a4665; border-radius: 6px;
+          height: 28px;
+          width: 100%;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          font-size: 0.72rem;
+          font-weight: 600;
+          color: #3a4665;
+          border-radius: 6px;
           position: relative;
           transition: background 0.15s;
         }
         .cal-day:not(.cal-day-event):hover { background: #f0f6ff; }
         .cal-day-event { font-weight: 800; cursor: default; border-radius: 6px; }
         .cal-day-dot {
-          width: 4px; height: 4px; border-radius: 50%;
-          position: absolute; bottom: 3px;
+          width: 4px;
+          height: 4px;
+          border-radius: 50%;
+          position: absolute;
+          bottom: 3px;
         }
 
         .cal-events-list {
-          max-height: 0; overflow: hidden;
+          max-height: 0;
+          overflow: hidden;
           transition: max-height 0.35s cubic-bezier(0.22,1,0.36,1);
           border-top: 1px solid rgba(35,71,197,0.06);
         }
         .cal-events-expanded { max-height: 300px; }
         .cal-ev-row {
-          display: flex; align-items: center; gap: 8px;
-          padding: 7px 14px; border-bottom: 1px solid rgba(35,71,197,0.04);
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          padding: 7px 14px;
+          border-bottom: 1px solid rgba(35,71,197,0.04);
         }
         .cal-ev-row:last-child { border-bottom: none; }
         .cal-ev-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
@@ -1063,22 +1167,31 @@ export default function Academics() {
         .cal-ev-label { font-size: 0.75rem; font-weight: 600; }
 
         .cal-expand-hint {
-          text-align: center; font-size: 0.65rem;
-          font-weight: 800; color: #a0aec0;
-          padding: 6px; letter-spacing: 0.05em;
+          text-align: center;
+          font-size: 0.65rem;
+          font-weight: 800;
+          color: #a0aec0;
+          padding: 6px;
+          letter-spacing: 0.05em;
           border-top: 1px solid rgba(35,71,197,0.06);
         }
 
         .cal-terms-strip {
-          display: flex; align-items: center; gap: 24px; flex-wrap: wrap;
-          background: #fff; border-radius: 14px;
+          display: flex;
+          align-items: center;
+          gap: 24px;
+          flex-wrap: wrap;
+          background: #fff;
+          border-radius: 14px;
           border: 1px solid rgba(35,71,197,0.08);
           padding: 24px 32px;
           box-shadow: 0 4px 14px rgba(35,71,197,0.06);
         }
         .cal-term-item {
-          flex: 1; min-width: 200px;
-          padding-left: 16px; border-left: 4px solid;
+          flex: 1;
+          min-width: 200px;
+          padding-left: 16px;
+          border-left: 4px solid;
         }
         .cal-term-label { font-weight: 800; font-size: 0.85rem; margin-bottom: 4px; }
         .cal-term-range { font-weight: 700; font-size: 0.92rem; color: var(--navy); margin-bottom: 3px; }
@@ -1093,11 +1206,14 @@ export default function Academics() {
           .cur-hero { height: 300px; }
           .cur-hero-text { left: 24px; max-width: 85%; }
           .cur-stat-pills { left: 24px; }
+          .ac-subnav-inner { gap: 12px; }
+          .ac-snav-btn { padding: 12px 24px; font-size: 0.8rem; }
         }
         @media (max-width: 600px) {
           .ac-content { padding: 0 16px 60px; }
-          .ac-subnav-inner { padding: 0 12px; }
-          .ac-snav-btn { padding: 14px 14px; font-size: 0.76rem; }
+          .ac-subnav { padding: 16px 0; }
+          .ac-subnav-inner { padding: 0 12px; gap: 8px; }
+          .ac-snav-btn { padding: 11px 18px; font-size: 0.75rem; }
           .cur-hero { height: 240px; }
           .cal-months-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
           .st-tabs { gap: 8px; }
@@ -1112,7 +1228,7 @@ export default function Academics() {
         }
       `}</style>
 
-      <section className="ac-section" id="academics" ref={sectionRef}>
+      <section className="ac-section" id="academics">
 
         {/* ── Section header ── */}
         <div className="ac-section-header">
@@ -1128,17 +1244,20 @@ export default function Academics() {
           </div>
         </div>
 
-        {/* Sentinel: the subnav sticks when this scrolls past the main navbar */}
-        <div className="ac-subnav-sentinel" ref={sentinelRef} />
-
-        {/* ── Sticky Sub-navigation ── */}
-        <div className={`ac-subnav ${navStuck ? "stuck" : ""}`} ref={subNavRef}>
+        {/* ── NEW CENTERED NON-STICKY SUB-NAVIGATION ── */}
+        <div className="ac-subnav">
           <div className="ac-subnav-inner">
             {TABS.map(tab => (
               <button
                 key={tab.id}
                 className={`ac-snav-btn ${activeTab === tab.id ? "active" : ""}`}
-                onClick={() => scrollToTab(tab.id)}
+                onClick={() => {
+                  setActiveTab(tab.id);
+                  const el = document.getElementById(`ac-${tab.id}`);
+                  if (el) {
+                    el.scrollIntoView({ behavior: "smooth", block: "start" });
+                  }
+                }}
               >
                 <span className="snav-icon">{tab.icon}</span>
                 {tab.label}
@@ -1146,9 +1265,6 @@ export default function Academics() {
             ))}
           </div>
         </div>
-
-        {/* Spacer to prevent page jump when subnav becomes fixed */}
-        <div className={`ac-subnav-spacer ${navStuck ? "visible" : ""}`} />
 
         {/* ── Content ── */}
         <div className="ac-content" ref={panelRef}>
