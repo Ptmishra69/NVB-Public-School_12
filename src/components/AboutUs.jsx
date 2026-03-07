@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";          /* ← ADDED */
 
-import directorImg  from "./images/about_director.jpg";
+import directorImg  from "./images/dire.jpeg";
 import principalImg from "./images/about_principal.jpg";
 import campusImg    from "./images/about_campus.jpg";
 

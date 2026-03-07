@@ -174,7 +174,7 @@ function getMonthDays(month, year) {
   const monthIdx = ["January","February","March","April","May","June",
                     "July","August","September","October","November","December"]
     .indexOf(month);
-  const firstDay = new Date(year, monthIdx, 1).getDay(); // 0=Sun
+  const firstDay = new Date(year, monthIdx, 1).getDay();
   const daysInMonth = new Date(year, monthIdx + 1, 0).getDate();
   return { firstDay, daysInMonth };
 }
@@ -225,7 +225,9 @@ function CurriculumOverview({ inView }) {
           conceptual understanding over rote memorisation. Our teaching methodology
           blends traditional values with modern pedagogy — nurturing each child's
           unique potential through structured academics, co-curricular activities
-          and character development.
+          and character development. We believe education is not just about acquiring knowledge,
+          but about developing the complete personality of the student. Our comprehensive approach
+          includes regular assessments, feedback mechanisms, and continuous improvement strategies.
         </p>
       </div>
 
@@ -242,6 +244,18 @@ function CurriculumOverview({ inView }) {
             <div className="cur-card-desc">{h.desc}</div>
           </div>
         ))}
+      </div>
+
+      {/* Additional curriculum details */}
+      <div className={`cur-philosophy fade-up ${inView ? "vis" : ""}`} style={{ "--d": "0.55s" }}>
+        <div className="cur-phi-icon">📚</div>
+        <p className="cur-phi-text">
+          Our curriculum is thoughtfully designed to balance academic rigor with personal growth.
+          We incorporate modern teaching methodologies including project-based learning, collaborative learning,
+          and experiential learning. Students are encouraged to think critically, ask questions, and explore
+          their interests deeply. We maintain a focus on developing 21st-century skills such as creativity,
+          communication, collaboration, and critical thinking alongside traditional academic subjects.
+        </p>
       </div>
     </div>
   );
@@ -298,6 +312,19 @@ function ClassesOffered({ inView }) {
             <span>Modern campus with purpose-built spaces for every age group</span>
           </div>
         </div>
+      </div>
+
+      {/* Additional details */}
+      <div className={`cur-philosophy fade-up ${inView ? "vis" : ""}`} style={{ "--d": "0.65s" }}>
+        <div className="cur-phi-icon">👥</div>
+        <p className="cur-phi-text">
+          Each class level is designed with age-appropriate pedagogy and learning objectives.
+          Our Pre-Primary section focuses on play-based learning and development of foundational skills.
+          Primary classes emphasize core competencies in reading, writing, and numeracy alongside environmental awareness.
+          Middle school introduces specialized subjects while maintaining the holistic development approach.
+          Secondary classes prepare students for board examinations while encouraging subject specialization.
+          Senior secondary students explore their chosen streams in depth with career guidance and mentorship.
+        </p>
       </div>
     </div>
   );
@@ -433,10 +460,8 @@ function AcademicCalendar({ inView }) {
         {MONTHS.map((m, mi) => {
           const { firstDay, daysInMonth } = getMonthDays(m.month, m.year);
           const isActive = activeMonth === m.key;
-          // Map events to day number
           const eventMap = {};
           m.events.forEach(ev => { eventMap[ev.day] = ev; });
-          // Build calendar cells (offset + days)
           const cells = [];
           for (let i = 0; i < firstDay; i++) cells.push(null);
           for (let d = 1; d <= daysInMonth; d++) cells.push(d);
@@ -482,7 +507,7 @@ function AcademicCalendar({ inView }) {
                 })}
               </div>
 
-              {/* Events list (visible when expanded OR always show compact) */}
+              {/* Events list */}
               {m.events.length > 0 && (
                 <div className={`cal-events-list ${isActive ? "cal-events-expanded" : ""}`}>
                   {m.events.map(ev => {
@@ -528,6 +553,22 @@ function AcademicCalendar({ inView }) {
 export default function Academics() {
   const [activeTab, setActiveTab] = useState("curriculum");
   const [panelRef, panelInView] = useInView(0.05);
+
+  // Only render the active component
+  const renderActiveComponent = () => {
+    switch(activeTab) {
+      case "curriculum":
+        return <CurriculumOverview inView={panelInView} />;
+      case "classes":
+        return <ClassesOffered inView={panelInView} />;
+      case "streams":
+        return <StreamsOffered inView={panelInView} />;
+      case "calendar":
+        return <AcademicCalendar inView={panelInView} />;
+      default:
+        return <CurriculumOverview inView={panelInView} />;
+    }
+  };
 
   return (
     <>
@@ -582,7 +623,7 @@ export default function Academics() {
           max-width: 520px; margin: 0 auto; line-height: 1.65;
         }
 
-        /* ════ NEW CENTERED NON-STICKY SUB-NAV ════ */
+        /* ════ CENTERED NON-STICKY SUB-NAV ════ */
         .ac-subnav {
           background: #fff;
           border-bottom: 2px solid rgba(35,71,197,0.1);
@@ -645,14 +686,7 @@ export default function Academics() {
           max-width: 1180px;
           margin: 0 auto;
           padding: 0 32px 80px;
-        }
-
-        /* Section anchors */
-        .ac-sub-section {
-          padding-top: 64px;
-        }
-        .ac-sub-section:first-child {
-          padding-top: 48px;
+          min-height: 600px;
         }
 
         /* Shared fade animation */
@@ -671,6 +705,7 @@ export default function Academics() {
           display: flex;
           flex-direction: column;
           gap: 32px;
+          padding-top: 48px;
         }
 
         /* Shared heading styles */
@@ -1244,20 +1279,14 @@ export default function Academics() {
           </div>
         </div>
 
-        {/* ── NEW CENTERED NON-STICKY SUB-NAVIGATION ── */}
+        {/* ── CENTERED NON-STICKY SUB-NAVIGATION ── */}
         <div className="ac-subnav">
           <div className="ac-subnav-inner">
             {TABS.map(tab => (
               <button
                 key={tab.id}
                 className={`ac-snav-btn ${activeTab === tab.id ? "active" : ""}`}
-                onClick={() => {
-                  setActiveTab(tab.id);
-                  const el = document.getElementById(`ac-${tab.id}`);
-                  if (el) {
-                    el.scrollIntoView({ behavior: "smooth", block: "start" });
-                  }
-                }}
+                onClick={() => setActiveTab(tab.id)}
               >
                 <span className="snav-icon">{tab.icon}</span>
                 {tab.label}
@@ -1266,36 +1295,9 @@ export default function Academics() {
           </div>
         </div>
 
-        {/* ── Content ── */}
+        {/* ── Content Area - Only One Component at a Time ── */}
         <div className="ac-content" ref={panelRef}>
-
-          {/* 1. Curriculum Overview */}
-          <div className="ac-sub-section" id="ac-curriculum">
-            <CurriculumOverview inView={panelInView} />
-          </div>
-
-          {/* Divider */}
-          <div style={{ height: 1, background: "rgba(35,71,197,0.08)", margin: "16px 0" }} />
-
-          {/* 2. Classes Offered */}
-          <div className="ac-sub-section" id="ac-classes">
-            <ClassesOffered inView={panelInView} />
-          </div>
-
-          <div style={{ height: 1, background: "rgba(35,71,197,0.08)", margin: "16px 0" }} />
-
-          {/* 3. Streams Offered */}
-          <div className="ac-sub-section" id="ac-streams">
-            <StreamsOffered inView={panelInView} />
-          </div>
-
-          <div style={{ height: 1, background: "rgba(35,71,197,0.08)", margin: "16px 0" }} />
-
-          {/* 4. Academic Calendar */}
-          <div className="ac-sub-section" id="ac-calendar">
-            <AcademicCalendar inView={panelInView} />
-          </div>
-
+          {renderActiveComponent()}
         </div>
       </section>
     </>

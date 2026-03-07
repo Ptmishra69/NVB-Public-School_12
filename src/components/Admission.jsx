@@ -287,13 +287,44 @@ function FeeStructure({ show }) {
    TAB 3 — ONLINE APPLY
 ───────────────────────────────────────── */
 function OnlineApply({ show }) {
-  const [form, setForm] = useState({ name: "", dob: "", class: "", father: "", phone: "", email: "", address: "", stream: "", notes: "" });
-  const [sent, setSent] = useState(false);
+  const [form, setForm]       = useState({ name: "", dob: "", class: "", father: "", phone: "", email: "", address: "", notes: "" });
+  const [sent, setSent]       = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError]     = useState("");
 
   const handle = e => setForm(p => ({ ...p, [e.target.name]: e.target.value }));
-  const submit = e => {
+
+  const submit = async (e) => {
     e.preventDefault();
-    setSent(true);
+    setLoading(true);
+    setError("");
+    try {
+      const res = await fetch("https://formspree.io/f/xwvndzkw", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({
+          "Student Name":    form.name,
+          "Date of Birth":   form.dob,
+          "Admission Class": form.class,
+          "Parent/Guardian": form.father,
+          "Phone":           form.phone,
+          "Email":           form.email,
+          "Address":         form.address,
+          "Notes":           form.notes,
+        }),
+      });
+      if (res.ok) {
+        setSent(true);
+        setForm({ name: "", dob: "", class: "", father: "", phone: "", email: "", address: "", notes: "" });
+      } else {
+        const data = await res.json();
+        setError(data?.errors?.[0]?.message || "Submission failed. Please try again or call us directly.");
+      }
+    } catch {
+      setError("Network error. Please check your connection and try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   if (sent) {
@@ -360,7 +391,14 @@ function OnlineApply({ show }) {
             <textarea name="notes" value={form.notes} onChange={handle} rows={3} placeholder="Any specific queries or information you'd like to share..." />
           </div>
         </div>
-        <button type="submit" className="apply-submit-btn">Submit Enquiry →</button>
+        {error && (
+          <div style={{ background: "#fce4ec", border: "1.5px solid #ef9a9a", borderRadius: 10, padding: "12px 16px", marginBottom: 16, color: "#c62828", fontSize: ".85rem", fontWeight: 600 }}>
+            ⚠️ {error}
+          </div>
+        )}
+        <button type="submit" className="apply-submit-btn" disabled={loading} style={{ opacity: loading ? 0.7 : 1 }}>
+          {loading ? "Sending…" : "Submit Enquiry →"}
+        </button>
       </form>
     </div>
   );

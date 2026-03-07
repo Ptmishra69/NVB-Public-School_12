@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import logoImg from "./images/logo_nobg.png";
+const logoImg = "/logo_nobg_copy.png"
 
 const LINKS = [
   {
@@ -77,7 +77,6 @@ export default function Footer() {
         }
         .ft-logo-img {
           height: 52px; width: 52px; object-fit: contain;
-          filter: brightness(0) invert(1) opacity(0.9);
         }
         .ft-logo-name {
           font-family: 'Baloo 2', cursive; font-weight: 900;
