@@ -83,6 +83,15 @@ const HOLIDAYS_DATA = [
 /* CBSE DOCUMENTS - Links to your PDFs */
 const CBSE_DOCUMENTS = [
   {
+    id: 0,
+    title: "Extension of affiliation letter",
+    description: "Important document",
+    icon: "📄",
+    color: "#ff8f00",
+    pdfUrl: "/pdfs/532259.pdf",
+    issuer: "School Administration"
+  },
+  {
     id: 1,
     title: "Fire Safety Certificate",
     description: "Valid for 3 years from 24/08/2025",

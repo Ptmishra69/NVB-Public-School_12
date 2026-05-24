@@ -81,6 +81,7 @@ const CATS = [
   { id:"cultural", label:"Cultural Events",  emoji:"🎨", color:"#e91e63", grad:["#880e4f","#e91e63"] },
   { id:"campus",   label:"Campus & Infra",   emoji:"🏫", color:"#00897b", grad:["#00695c","#00897b"] },
   { id:"health",   label:"Health & Welfare", emoji:"💊", color:"#7b1fa2", grad:["#4a148c","#7b1fa2"] },
+  { id:"result",   label:"Results",          emoji:"🏆", color:"#ffd54f", grad:["#f57f17","#ffd54f"] },
 ];
 
 /* ════════════════════════════════════════════
@@ -148,6 +149,12 @@ const PHOTOS = [
 
   /* ─── Health & Welfare ─── */
   { id:51, src:gMc01,    cat:"health",  caption:"Medical camp — health check-up day at NVB",               span:"wide"   },
+
+  /* ─── Results ─── */
+  { id:101, src:"https://res.cloudinary.com/dbqv4cbdy/video/upload/q_auto/f_auto/v1779615004/WhatsApp_Video_2026-05-21_at_7.59.45_PM_1_gwblux.mp4", type:"video", cat:"result", caption:"Student Result Testimonial", span:"tall" },
+  { id:102, src:"https://res.cloudinary.com/dbqv4cbdy/video/upload/q_auto/f_auto/v1779615003/WhatsApp_Video_2026-05-21_at_7.59.44_PM_1_bejbte.mp4", type:"video", cat:"result", caption:"Student Result Testimonial", span:"tall" },
+  { id:103, src:"https://res.cloudinary.com/dbqv4cbdy/video/upload/q_auto/f_auto/v1779615003/WhatsApp_Video_2026-05-21_at_7.59.45_PM_f12khu.mp4", type:"video", cat:"result", caption:"Student Result Testimonial", span:"tall" },
+  { id:104, src:"https://res.cloudinary.com/dbqv4cbdy/video/upload/q_auto/f_auto/v1779615003/WhatsApp_Video_2026-05-21_at_7.59.44_PM_rcxuof.mp4", type:"video", cat:"result", caption:"Student Result Testimonial", span:"tall" },
 ];
 
 /* ════════════════════════════════════════════
@@ -194,7 +201,11 @@ function Lightbox({ photos, idx, onClose, onNav }) {
         <button className="glb-arrow glb-next" onClick={() => onNav(1)}>›</button>
 
         <div className="glb-img-wrap">
-          <img src={photo.src} alt={photo.caption} className="glb-img" key={photo.id} />
+          {photo.type === "video" ? (
+            <video src={photo.src} className="glb-img" controls autoPlay key={photo.id} />
+          ) : (
+            <img src={photo.src} alt={photo.caption} className="glb-img" key={photo.id} />
+          )}
         </div>
 
         <div className="glb-info">
@@ -214,7 +225,11 @@ function Lightbox({ photos, idx, onClose, onNav }) {
               style={i === idx ? { borderColor: cat.color } : {}}
               onClick={() => onNav(i - idx)}
             >
-              <img src={p.src} alt="" />
+              {p.type === "video" ? (
+                <video src={p.src} />
+              ) : (
+                <img src={p.src} alt="" />
+              )}
             </button>
           ))}
         </div>
@@ -234,7 +249,11 @@ function PhotoCard({ photo, globalIdx, onOpen, inView, delay }) {
       style={{ "--d": `${delay}s` }}
       onClick={() => onOpen(globalIdx)}
     >
-      <img src={photo.src} alt={photo.caption} className="gc-img" loading="lazy" />
+      {photo.type === "video" ? (
+        <video src={photo.src} className="gc-img" autoPlay muted loop playsInline />
+      ) : (
+        <img src={photo.src} alt={photo.caption} className="gc-img" loading="lazy" />
+      )}
       <div className="gc-overlay">
         <div className="gc-overlay-top">
           <span className="gc-cat-pill" style={{ background:`${cat.color}cc` }}>
@@ -540,7 +559,7 @@ export default function Gallery() {
           <div className={`gal-stats fade-up ${headerInView?"vis":""}`} style={{"--d":"0.22s"}}>
             {[
               { v:`${PHOTOS.length}+`, l:"Photos"           },
-              { v:"5",                 l:"Categories"        },
+              { v:"6",                 l:"Categories"        },
               { v:"25+",              l:"Years of Memories"  },
               { v:"∞",                l:"Moments"            },
             ].map(s => (
